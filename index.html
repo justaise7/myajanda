@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -75,19 +76,76 @@
           Sohbet
           <span id="chatUnreadBadge" class="hidden absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta px-1 text-[10px] font-bold text-white">0</span>
         </button>
+
+        <button id="signOutBtn" type="button" class="rounded-xl border border-line bg-paper px-2.5 py-2 text-xs font-semibold text-muted hover:text-ink transition" title="Çıkış Yap">
+          Çıkış
+        </button>
       </div>
     </div>
   </header>
 
+  <!-- E-posta & Şifre Giriş Ekranı -->
+  <div id="authScreen" class="mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-md items-center justify-center px-4 py-8">
+    <div class="w-full rounded-3xl border border-line bg-surface p-6 shadow-sm space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-terracotta font-serif text-2xl font-semibold text-white">
+          M
+        </div>
+        <div>
+          <h2 class="font-serif text-2xl font-semibold leading-tight">MyAjanda Giriş</h2>
+          <p class="text-xs text-muted">E-posta ve şifre ile ortak odaya bağlan</p>
+        </div>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div>
+          <label for="authEmail" class="mb-1 block text-xs font-medium text-muted">E-posta</label>
+          <input id="authEmail" type="email" required placeholder="arifaslan3543@gmail.com" class="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm text-ink focus:border-terracotta focus:outline-none" />
+        </div>
+        <div>
+          <label for="authPassword" class="mb-1 block text-xs font-medium text-muted">Şifre</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="En az 6 karakter" class="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm text-ink focus:border-terracotta focus:outline-none" />
+        </div>
+        <div>
+          <label for="authRoom" class="mb-1 block text-xs font-medium text-muted">Ortak Oda Kodu</label>
+          <input id="authRoom" type="text" value="MYAJ-4821" class="w-full rounded-xl border border-line bg-paper px-3 py-2.5 font-mono text-xs uppercase text-ink focus:border-terracotta focus:outline-none" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="authLoginBtn" type="submit" class="flex-1 rounded-xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white hover:opacity-95 transition">
+            Giriş Yap
+          </button>
+          <button id="authSignupBtn" type="button" class="rounded-xl border border-line bg-paper px-4 py-2.5 text-xs font-semibold text-ink hover:border-terracotta transition">
+            Kayıt Ol
+          </button>
+        </div>
+      </form>
+
+      <details class="rounded-2xl border border-line bg-paper p-3 text-xs">
+        <summary class="cursor-pointer font-semibold text-ink">Supabase Bulut Ayarları (Opsiyonel)</summary>
+        <p class="mt-2 text-muted leading-relaxed">
+          İki farklı telefonun canlı görmesi için Supabase URL ve Anon Key gir. Boş bırakırsan yerel/sekme modunda açılır.
+        </p>
+        <div class="mt-2.5 space-y-2">
+          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink" />
+          <input id="sbKeyInput" type="text" placeholder="Supabase anon public key" class="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink" />
+          <button id="saveSbConfigBtn" type="button" class="w-full rounded-xl bg-ink px-3 py-2 text-xs font-semibold text-white">
+            Bulut Ayarını Kaydet
+          </button>
+        </div>
+      </details>
+
+      <p id="authFeedback" class="min-h-[18px] text-xs text-terracotta"></p>
+    </div>
+  </div>
+
   <!-- Ana İçerik -->
-  <main class="mx-auto w-full max-w-6xl px-4 py-5 pb-24">
+  <main id="appMain" class="mx-auto hidden w-full max-w-6xl px-4 py-5 pb-24">
     <!-- AJANDA SEKMESİ -->
     <section id="view-agenda" class="space-y-4">
-      <!-- Yeni Görev Formu -->
-      <form id="taskForm" class="grid grid-cols-1 gap-2.5 rounded-2xl border border-line bg-surface p-3.5 shadow-sm sm:grid-cols-12">
-        <input id="taskTitle" type="text" required placeholder="28 Aralık için yeni görev yaz..." class="sm:col-span-5 rounded-xl border border-line bg-paper px-3 py-2.5 text-sm text-ink focus:border-terracotta focus:outline-none" />
-
-        <select id="taskCategory" class="sm:col-span-2 rounded-xl border border-line bg-paper px-2.5 py-2.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none">
+      <form id="taskForm" class="grid grid-cols-1 gap-2.5 rounded-2xl border border-line bg-surface p-3.5 sm:grid-cols-12">
+        <input id="taskTitle" type="text" required placeholder="Yeni görev veya not ekle..." class="sm:col-span-5 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-terracotta focus:outline-none" />
+        <select id="taskCategory" class="sm:col-span-3 rounded-xl border border-line bg-paper px-2.5 py-2 text-xs text-ink">
           <option value="Hakikat ve Öz">Hakikat ve Öz</option>
           <option value="Tekrarla İngilizce">Tekrarla İngilizce</option>
           <option value="Kayıp Kat">Kayıp Kat</option>
@@ -96,23 +154,19 @@
           <option value="NedenIsmiBu">NedenIsmiBu</option>
           <option value="Genel / Günlük">Genel / Günlük</option>
         </select>
-
-        <select id="taskAssignee" class="sm:col-span-2 rounded-xl border border-line bg-paper px-2.5 py-2.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none">
+        <select id="taskAssignee" class="sm:col-span-2 rounded-xl border border-line bg-paper px-2.5 py-2 text-xs text-ink">
           <option value="Ayşe">Ayşe</option>
           <option value="Arif">Arif</option>
         </select>
-
-        <input id="taskTime" type="time" value="18:00" class="sm:col-span-1 rounded-xl border border-line bg-paper px-2 py-2.5 text-xs text-ink focus:border-terracotta focus:outline-none" />
-
-        <button type="submit" class="sm:col-span-2 rounded-xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white hover:opacity-95 transition">
-          Ekle
-        </button>
+        <div class="sm:col-span-2 flex gap-2">
+          <input id="taskTime" type="time" value="18:00" class="w-full rounded-xl border border-line bg-paper px-2 py-2 text-xs text-ink" />
+          <button type="submit" class="shrink-0 rounded-xl bg-terracotta px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 transition">Ekle</button>
+        </div>
       </form>
 
-      <!-- Filtre & Görünüm Çubuğu -->
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-line bg-surface px-3.5 py-2.5">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="categoryFilterSelect" class="rounded-xl border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink">
+          <select id="categoryFilterSelect" class="rounded-xl border border-line bg-paper px-2.5 py-1.5 text-xs font-medium text-ink">
             <option value="ALL">Tüm Projeler</option>
             <option value="Hakikat ve Öz">Hakikat ve Öz</option>
             <option value="Tekrarla İngilizce">Tekrarla İngilizce</option>
@@ -123,7 +177,7 @@
             <option value="Genel / Günlük">Genel / Günlük</option>
           </select>
 
-          <select id="assigneeFilter" class="rounded-xl border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink">
+          <select id="assigneeFilter" class="rounded-xl border border-line bg-paper px-2.5 py-1.5 text-xs font-medium text-ink">
             <option value="ALL">Herkes</option>
             <option value="Ayşe">Ayşe</option>
             <option value="Arif">Arif</option>
@@ -134,8 +188,8 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-1 rounded-xl bg-paper p-1 border border-line">
-          <button type="button" data-view-mode="table" class="view-mode-btn rounded-lg bg-surface px-2.5 py-1 text-xs font-semibold text-ink shadow-sm">Tablo</button>
+        <div class="flex items-center gap-1 rounded-xl border border-line bg-paper p-0.5">
+          <button type="button" data-view-mode="table" class="view-mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-ink bg-surface shadow-sm">Liste</button>
           <button type="button" data-view-mode="board" class="view-mode-btn rounded-lg px-2.5 py-1 text-xs font-medium text-muted">Pano</button>
         </div>
       </div>
@@ -212,7 +266,7 @@
   </main>
 
   <!-- Alt Menü -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/95 backdrop-blur safe-bottom">
+  <nav id="appNav" class="fixed bottom-0 inset-x-0 z-30 hidden border-t border-line bg-surface/95 backdrop-blur safe-bottom">
     <div class="mx-auto grid max-w-6xl grid-cols-3 gap-1 px-3 pt-1.5">
       <button type="button" data-tab="agenda" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs font-semibold text-terracotta">
         <span>Ajanda</span>
@@ -292,6 +346,8 @@
   <script>
     (function () {
       const STORAGE_KEY = 'myajanda_clean_v1';
+      const AUTH_KEY = 'myajanda_local_session_v1';
+      const SB_CFG_KEY = 'myajanda_supabase_cfg_v1';
       const CATEGORY_STYLES = {
         'Hakikat ve Öz': 'bg-amber-50 text-amber-900 border-amber-200',
         'Tekrarla İngilizce': 'bg-sky-50 text-sky-900 border-sky-200',
@@ -370,17 +426,128 @@
         }
       } catch (_) {}
 
+      let sbConfig = { url: '', anonKey: '' };
+      try {
+        const rawCfg = localStorage.getItem(SB_CFG_KEY);
+        if (rawCfg) sbConfig = { ...sbConfig, ...JSON.parse(rawCfg) };
+      } catch (_) {}
+
+      let supabaseClient = null;
+      let realtimeChannel = null;
+      let currentUserEmail = '';
+      let isAuthenticated = false;
+
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('myajanda_channel') : null;
       let viewMode = 'table';
       let showDone = true;
       let activeIssueId = null;
       let unreadChat = 0;
 
+      function setAuthFeedback(msg, isError = true) {
+        const el = document.getElementById('authFeedback');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = `min-h-[18px] text-xs ${isError ? 'text-terracotta' : 'text-sage font-medium'}`;
+      }
+
+      function applyAuthVisibility() {
+        document.getElementById('authScreen').classList.toggle('hidden', isAuthenticated);
+        document.getElementById('appMain').classList.toggle('hidden', !isAuthenticated);
+        document.getElementById('appNav').classList.toggle('hidden', !isAuthenticated);
+        document.getElementById('signOutBtn').classList.toggle('hidden', !isAuthenticated);
+      }
+
+      function initSupabaseClient() {
+        if (!window.supabase || !sbConfig.url || !sbConfig.anonKey) {
+          supabaseClient = null;
+          return null;
+        }
+        try {
+          supabaseClient = window.supabase.createClient(sbConfig.url.trim(), sbConfig.anonKey.trim());
+          return supabaseClient;
+        } catch (_) {
+          supabaseClient = null;
+          return null;
+        }
+      }
+
+      async function pushRoomToSupabase() {
+        if (!supabaseClient || !isAuthenticated) return;
+        try {
+          const { error } = await supabaseClient
+            .from('myajanda_rooms')
+            .upsert({
+              room_code: state.roomCode,
+              payload: state,
+              updated_by: currentUserEmail || state.activeUser,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'room_code' });
+          if (error) {
+            document.getElementById('syncStatusText').textContent = 'Supabase tablosu bekleniyor (Yerel aktif)';
+          } else {
+            document.getElementById('syncStatusText').textContent = `Supabase Canlı · ${state.roomCode}`;
+          }
+        } catch (_) {
+          document.getElementById('syncStatusText').textContent = 'Yerel + Oda Senkronu Hazır';
+        }
+      }
+
+      async function subscribeSupabaseRoom() {
+        if (realtimeChannel && supabaseClient) {
+          try { await supabaseClient.removeChannel(realtimeChannel); } catch (_) {}
+          realtimeChannel = null;
+        }
+        if (!supabaseClient || !isAuthenticated) {
+          document.getElementById('syncStatusText').textContent = currentUserEmail
+            ? `Yerel Mod (${currentUserEmail})`
+            : 'Yerel + Oda Senkronu Hazır';
+          return;
+        }
+
+        try {
+          const { data } = await supabaseClient
+            .from('myajanda_rooms')
+            .select('payload')
+            .eq('room_code', state.roomCode)
+            .maybeSingle();
+          if (data && data.payload) {
+            state = { ...createSeed(), ...data.payload, roomCode: state.roomCode };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+            renderAll();
+          }
+        } catch (_) {}
+
+        realtimeChannel = supabaseClient
+          .channel(`room_${state.roomCode}`)
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'myajanda_rooms', filter: `room_code=eq.${state.roomCode}` },
+            (payload) => {
+              const nextPayload = payload?.new?.payload;
+              if (!nextPayload) return;
+              const prevLen = (state.messages || []).length;
+              state = { ...createSeed(), ...nextPayload, roomCode: state.roomCode };
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+              const chatModal = document.getElementById('chatModal');
+              const isOpen = chatModal && !chatModal.classList.contains('hidden');
+              const nextLen = (state.messages || []).length;
+              if (!isOpen && nextLen > prevLen) unreadChat += nextLen - prevLen;
+              renderAll();
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              document.getElementById('syncStatusText').textContent = `Supabase Canlı · ${state.roomCode}`;
+            }
+          });
+      }
+
       function saveState(toastMsg, broadcast = true) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
         if (broadcast && channel) {
           try { channel.postMessage({ type: 'state', roomCode: state.roomCode, state }); } catch (_) {}
         }
+        pushRoomToSupabase();
         renderAll();
         if (toastMsg) showToast(toastMsg);
       }
@@ -758,7 +925,107 @@
         saveState();
       });
 
-      renderAll();
+      // E-posta / Şifre Giriş & Kayıt
+      document.getElementById('sbUrlInput').value = sbConfig.url || '';
+      document.getElementById('sbKeyInput').value = sbConfig.anonKey || '';
+      document.getElementById('authRoom').value = state.roomCode || 'MYAJ-4821';
+      initSupabaseClient();
+
+      document.getElementById('saveSbConfigBtn').addEventListener('click', async () => {
+        sbConfig = {
+          url: document.getElementById('sbUrlInput').value.trim(),
+          anonKey: document.getElementById('sbKeyInput').value.trim(),
+        };
+        try { localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+        initSupabaseClient();
+        setAuthFeedback(supabaseClient ? 'Supabase ayarları kaydedildi.' : 'Geçerli URL ve Anon Key girin.', !supabaseClient);
+        if (isAuthenticated) await subscribeSupabaseRoom();
+      });
+
+      async function handleAuth(mode) {
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const password = document.getElementById('authPassword').value;
+        const room = (document.getElementById('authRoom').value || 'MYAJ-4821').trim().toUpperCase();
+        if (!email || password.length < 6) {
+          setAuthFeedback('E-posta ve en az 6 karakter şifre girin.');
+          return;
+        }
+        state.roomCode = room;
+        if (email.includes('arif')) state.activeUser = 'Arif';
+
+        if (supabaseClient) {
+          const res = mode === 'signup'
+            ? await supabaseClient.auth.signUp({ email, password })
+            : await supabaseClient.auth.signInWithPassword({ email, password });
+          if (res.error) {
+            setAuthFeedback(res.error.message || 'Giriş başarısız.');
+            return;
+          }
+          currentUserEmail = res.data?.user?.email || email;
+          isAuthenticated = true;
+          setAuthFeedback('', false);
+          applyAuthVisibility();
+          await subscribeSupabaseRoom();
+          saveState(`Hoş geldin, ${state.activeUser}`);
+          return;
+        }
+
+        // Supabase bağlı değilse yerel oturum
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify({ email, room })); } catch (_) {}
+        currentUserEmail = email;
+        isAuthenticated = true;
+        setAuthFeedback('', false);
+        applyAuthVisibility();
+        saveState(`Yerel giriş yapıldı (${email})`);
+      }
+
+      document.getElementById('authForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleAuth('login');
+      });
+
+      document.getElementById('authSignupBtn').addEventListener('click', () => {
+        handleAuth('signup');
+      });
+
+      document.getElementById('signOutBtn').addEventListener('click', async () => {
+        if (supabaseClient) {
+          try { await supabaseClient.auth.signOut(); } catch (_) {}
+        }
+        try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
+        isAuthenticated = false;
+        currentUserEmail = '';
+        applyAuthVisibility();
+      });
+
+      (async function restoreSession() {
+        if (supabaseClient) {
+          try {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data?.session?.user) {
+              currentUserEmail = data.session.user.email || '';
+              isAuthenticated = true;
+              applyAuthVisibility();
+              await subscribeSupabaseRoom();
+              renderAll();
+              return;
+            }
+          } catch (_) {}
+        }
+        try {
+          const rawSess = localStorage.getItem(AUTH_KEY);
+          if (rawSess) {
+            const sess = JSON.parse(rawSess);
+            if (sess?.email) {
+              currentUserEmail = sess.email;
+              if (sess.room) state.roomCode = sess.room;
+              isAuthenticated = true;
+            }
+          }
+        } catch (_) {}
+        applyAuthVisibility();
+        renderAll();
+      })();
     })();
   </script>
 </body>
