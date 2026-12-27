@@ -51,29 +51,29 @@
 <body class="min-h-screen bg-paper text-ink antialiased">
   <!-- Üst Başlık -->
   <header class="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-    <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-terracotta font-serif text-xl font-semibold text-white">
+    <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-terracotta font-serif text-lg font-semibold text-white">
           M
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="truncate font-serif text-xl font-semibold leading-none">MyAjanda</h1>
-            <span id="roomBadge" class="rounded-full bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-muted border border-line">MYAJ-4821</span>
+          <div class="flex items-center gap-1.5">
+            <h1 class="truncate font-serif text-lg font-semibold leading-none sm:text-xl">MyAjanda</h1>
+            <span id="roomBadge" class="shrink-0 rounded-full bg-paper px-2 py-0.5 font-mono text-[10px] font-medium text-muted border border-line">MYAJ-4821</span>
           </div>
-          <p id="syncStatusText" class="mt-1 truncate text-xs text-muted">Giriş bekleniyor</p>
+          <p id="syncStatusText" class="mt-0.5 truncate text-[11px] text-muted">Giriş bekleniyor</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="activeUserPill" class="hidden rounded-xl border border-line bg-paper px-2.5 py-2 text-xs font-semibold text-ink">Ayşe</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="activeUserPill" class="hidden max-w-[96px] truncate rounded-xl border border-line bg-paper px-2 py-1.5 text-[11px] font-semibold text-ink sm:max-w-none sm:px-2.5 sm:text-xs">Ayşe</span>
 
-        <button id="openChatBtn" type="button" class="relative hidden rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink hover:border-terracotta transition">
+        <button id="openChatBtn" type="button" class="relative hidden rounded-xl border border-line bg-paper px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:border-terracotta transition sm:px-3 sm:py-2 sm:text-xs">
           Sohbet
           <span id="chatUnreadBadge" class="hidden absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta px-1 text-[10px] font-bold text-white">0</span>
         </button>
 
-        <button id="signOutBtn" type="button" class="hidden rounded-xl border border-line bg-paper px-2.5 py-2 text-xs font-semibold text-muted hover:text-ink transition" title="Çıkış Yap">
+        <button id="signOutBtn" type="button" class="hidden rounded-xl border border-line bg-paper px-2 py-1.5 text-[11px] font-semibold text-muted hover:text-ink transition sm:px-2.5 sm:py-2 sm:text-xs" title="Çıkış Yap">
           Çıkış
         </button>
       </div>
@@ -135,11 +135,11 @@
       <details class="rounded-2xl border border-line bg-paper p-3 text-xs">
         <summary class="cursor-pointer font-semibold text-ink">Supabase Bulut Ayarları</summary>
         <p class="mt-2 text-muted leading-relaxed">
-          Ayrı telefonların birbirini görmesi için Supabase URL ve Anon Key gir.
+          Ayrı telefonların birbirini görmesi için Supabase URL ve Anon/Publishable Key gir.
         </p>
         <div class="mt-2.5 space-y-2">
           <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink" />
-          <input id="sbKeyInput" type="text" placeholder="Supabase anon public key" class="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink" />
+          <input id="sbKeyInput" type="text" placeholder="Supabase anon / publishable key" class="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink" />
           <button id="saveSbConfigBtn" type="button" class="w-full rounded-xl bg-ink px-3 py-2 text-xs font-semibold text-white">
             Bulut Ayarını Kaydet
           </button>
@@ -177,6 +177,22 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-line bg-surface px-3.5 py-2.5">
         <div class="flex flex-wrap items-center gap-2">
+          <input id="issueSearchInput" type="search" placeholder="Anahtar veya başlık ara (MYA-...)" class="rounded-xl border border-line bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-terracotta focus:outline-none" />
+
+          <select id="issueTypeFilter" class="rounded-xl border border-line bg-paper px-2.5 py-1.5 text-xs font-medium text-ink">
+            <option value="ALL">Tüm Tipler</option>
+            <option value="Task">Task</option>
+            <option value="Bug">Bug</option>
+            <option value="Story">Story</option>
+          </select>
+
+          <select id="priorityFilter" class="rounded-xl border border-line bg-paper px-2.5 py-1.5 text-xs font-medium text-ink">
+            <option value="ALL">Tüm Öncelikler</option>
+            <option value="High">Yüksek</option>
+            <option value="Medium">Orta</option>
+            <option value="Low">Düşük</option>
+          </select>
+
           <select id="categoryFilterSelect" class="rounded-xl border border-line bg-paper px-2.5 py-1.5 text-xs font-medium text-ink">
             <option value="ALL">Tüm Projeler</option>
             <option value="Hakikat ve Öz">Hakikat ve Öz</option>
@@ -199,9 +215,14 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-1 rounded-xl border border-line bg-paper p-0.5">
-          <button type="button" data-view-mode="table" class="view-mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-ink bg-surface shadow-sm">Liste</button>
-          <button type="button" data-view-mode="board" class="view-mode-btn rounded-lg px-2.5 py-1 text-xs font-medium text-muted">Pano</button>
+        <div class="flex items-center gap-1.5">
+          <button id="forceSyncBtn" type="button" class="rounded-xl border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink hover:border-terracotta transition">
+            Şimdi Eşitle
+          </button>
+          <div class="flex items-center gap-1 rounded-xl border border-line bg-paper p-0.5">
+            <button type="button" data-view-mode="board" class="view-mode-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-ink bg-surface shadow-sm">Jira Pano</button>
+            <button type="button" data-view-mode="table" class="view-mode-btn rounded-lg px-2.5 py-1 text-xs font-medium text-muted">Liste</button>
+          </div>
         </div>
       </div>
 
@@ -212,9 +233,9 @@
     <section id="view-invite" class="hidden space-y-4">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="rounded-2xl border border-line bg-surface p-4 space-y-3">
-          <h2 class="font-serif text-lg font-semibold">Arif'e Gönder</h2>
+          <h2 class="font-serif text-lg font-semibold">Oda Daveti</h2>
           <p class="text-xs text-muted leading-relaxed">
-            Aynı oda kodunu kullanarak Arif'in iPhone'undan (Safari → Paylaş → Ana Ekrana Ekle) katılmasını sağlayabilirsin.
+            Aynı oda kodunu paylaşarak ayrı telefondan veya bilgisayardan odaya katılabilir ve ortak görevlerle sohbeti kullanabilirsiniz.
           </p>
 
           <div class="flex items-center gap-2">
@@ -224,7 +245,7 @@
 
           <div class="flex flex-wrap gap-2">
             <a id="whatsappInviteLink" target="_blank" rel="noopener" class="rounded-xl bg-sage px-3.5 py-2 text-xs font-semibold text-white">WhatsApp</a>
-            <a href="mailto:arifaslan3543@gmail.com?subject=MyAjanda%20Daveti&body=Selam%20Arif%2C%20MyAjanda%20odas%C4%B1na%20kat%C4%B1labilirsin." class="rounded-xl border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink">E-posta (Arif)</a>
+            <a href="mailto:arifaslan3543@gmail.com?subject=MyAjanda%20Daveti&body=Selam%2C%20MyAjanda%20odas%C4%B1na%20kat%C4%B1labilirsin." class="rounded-xl border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink">E-posta</a>
             <button id="nativeShareBtn" type="button" class="rounded-xl border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink">Paylaş</button>
           </div>
         </div>
@@ -247,7 +268,7 @@
     <section id="view-install" class="hidden space-y-4">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="rounded-2xl border border-line bg-surface p-4 space-y-2">
-          <h2 class="font-serif text-lg font-semibold">Android (Ayşe — Chrome)</h2>
+          <h2 class="font-serif text-lg font-semibold">Android (Chrome)</h2>
           <p class="text-xs text-muted leading-relaxed">
             1. Bu sayfayı Chrome'da aç.<br />
             2. Sağ üstteki <strong>⋮</strong> menüsüne dokun.<br />
@@ -255,7 +276,7 @@
           </p>
         </div>
         <div class="rounded-2xl border border-line bg-surface p-4 space-y-2">
-          <h2 class="font-serif text-lg font-semibold">iPhone (Arif — Safari)</h2>
+          <h2 class="font-serif text-lg font-semibold">iPhone (Safari)</h2>
           <p class="text-xs text-muted leading-relaxed">
             1. Bağlantıyı <strong>Safari</strong>'de aç.<br />
             2. Alttaki <strong>Paylaş</strong> simgesine dokun.<br />
@@ -327,7 +348,7 @@
       <div class="flex items-center justify-between border-b border-line px-4 py-3">
         <div>
           <h3 class="font-serif text-base font-semibold">Oda Sohbeti</h3>
-          <p class="text-[11px] text-muted">Ayşe & Arif canlı mesajlaşma</p>
+          <p class="text-[11px] text-muted">Canlı mesajlaşma & okundu bilgisi</p>
         </div>
         <button id="closeChatBtn" type="button" class="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-muted">Kapat</button>
       </div>
@@ -350,6 +371,11 @@
       const USERS_KEY = 'myajanda_users_v2';
       const SESSION_KEY = 'myajanda_session_v2';
       const SB_CFG_KEY = 'myajanda_supabase_cfg_v1';
+
+      const DEFAULT_SB_CONFIG = {
+        url: 'https://gxybcpevrkogqgieiddi.supabase.co',
+        anonKey: 'sb_publishable_7CopeylZ9-x7Kuw7-s_t-w_6tuTQrp0',
+      };
 
       const CATEGORY_STYLES = {
         'Hakikat ve Öz': 'bg-amber-50 text-amber-900 border-amber-200',
@@ -423,15 +449,24 @@
       let currentUser = null;
       let roomState = createSeedRoom(roomFromUrl || 'MYAJ-4821');
       let authMode = 'login';
-      let viewMode = 'table';
+      let viewMode = 'board';
       let showDone = true;
       let activeIssueId = null;
       let unreadChat = 0;
+      let pollTimer = null;
+      let isPushingRemote = false;
+      let lastRemoteUpdatedAt = '';
 
-      let sbConfig = { url: '', anonKey: '' };
+      let sbConfig = { ...DEFAULT_SB_CONFIG };
       try {
         const rawCfg = localStorage.getItem(SB_CFG_KEY);
-        if (rawCfg) sbConfig = { ...sbConfig, ...JSON.parse(rawCfg) };
+        if (rawCfg) {
+          const parsedCfg = JSON.parse(rawCfg);
+          sbConfig = {
+            url: (parsedCfg.url || DEFAULT_SB_CONFIG.url).trim(),
+            anonKey: (parsedCfg.anonKey || DEFAULT_SB_CONFIG.anonKey).trim(),
+          };
+        }
       } catch (_) {}
 
       let supabaseClient = null;
@@ -527,7 +562,10 @@
         document.getElementById('openChatBtn').classList.toggle('hidden', !loggedIn);
         document.getElementById('signOutBtn').classList.toggle('hidden', !loggedIn);
         if (loggedIn) {
-          document.getElementById('activeUserPill').textContent = `${currentUser.profile} · ${currentUser.name}`;
+          const shortName = currentUser.name && currentUser.name !== currentUser.profile
+            ? `${currentUser.profile} (${currentUser.name})`
+            : (currentUser.profile || currentUser.name || currentUser.email);
+          document.getElementById('activeUserPill').textContent = shortName;
         } else {
           document.getElementById('syncStatusText').textContent = 'Giriş bekleniyor';
         }
@@ -560,23 +598,81 @@
       }
 
       async function pushSupabaseRoom() {
-        if (!supabaseClient || !currentUser) return;
+        if (!supabaseClient || !currentUser || isPushingRemote) return;
+        isPushingRemote = true;
         try {
+          const updatedAt = new Date().toISOString();
           const { error } = await supabaseClient
             .from('myajanda_rooms')
             .upsert({
               room_code: roomState.roomCode,
               payload: roomState,
               updated_by: currentUser.email,
-              updated_at: new Date().toISOString(),
+              updated_at: updatedAt,
             }, { onConflict: 'room_code' });
+          if (!error) lastRemoteUpdatedAt = updatedAt;
           document.getElementById('syncStatusText').textContent = error
             ? 'Yerel Mod (Supabase tablosu bekleniyor)'
-            : `Supabase Canlı · ${roomState.roomCode}`;
+            : `Canlı Jira · ${roomState.roomCode}`;
+        } catch (_) {}
+        finally { isPushingRemote = false; }
+      }
+
+      function mergeRoomPayload(nextPayload, updatedAt = '') {
+        if (!nextPayload) return;
+        const prevMsgs = Array.isArray(roomState.messages) ? roomState.messages : [];
+        const nextMsgs = Array.isArray(nextPayload.messages) ? nextPayload.messages : [];
+        const msgMap = new Map();
+        [...prevMsgs, ...nextMsgs].forEach((m) => { if (m && m.id) msgMap.set(m.id, m); });
+
+        const prevTasks = Array.isArray(roomState.tasks) ? roomState.tasks : [];
+        const nextTasks = Array.isArray(nextPayload.tasks) ? nextPayload.tasks : [];
+        const taskMap = new Map();
+        [...prevTasks, ...nextTasks].forEach((t) => { if (t && t.id) taskMap.set(t.id, t); });
+
+        const prevMembers = Array.isArray(roomState.members) ? roomState.members : [];
+        const nextMembers = Array.isArray(nextPayload.members) ? nextPayload.members : [];
+        const memberMap = new Map();
+        [...prevMembers, ...nextMembers].forEach((m) => {
+          const k = (m?.email || m?.name || '').toLowerCase();
+          if (k) memberMap.set(k, m);
+        });
+
+        const prevLen = prevMsgs.length;
+        roomState = {
+          ...createSeedRoom(roomState.roomCode),
+          ...nextPayload,
+          roomCode: roomState.roomCode,
+          tasks: Array.from(taskMap.values()),
+          messages: Array.from(msgMap.values()),
+          members: Array.from(memberMap.values()),
+        };
+        if (updatedAt) lastRemoteUpdatedAt = updatedAt;
+        try { localStorage.setItem(STORAGE_PREFIX + roomState.roomCode, JSON.stringify(roomState)); } catch (_) {}
+
+        const chatModal = document.getElementById('chatModal');
+        const isOpen = chatModal && !chatModal.classList.contains('hidden');
+        const nextLen = roomState.messages.length;
+        if (!isOpen && nextLen > prevLen) unreadChat += nextLen - prevLen;
+        renderAll();
+      }
+
+      async function pullSupabaseRoomOnce() {
+        if (!supabaseClient || !currentUser) return;
+        try {
+          const { data } = await supabaseClient
+            .from('myajanda_rooms')
+            .select('payload, updated_at')
+            .eq('room_code', roomState.roomCode)
+            .maybeSingle();
+          if (data?.payload && data.updated_at !== lastRemoteUpdatedAt) {
+            mergeRoomPayload(data.payload, data.updated_at || '');
+          }
         } catch (_) {}
       }
 
       async function subscribeSupabaseRoom() {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (realtimeChannel && supabaseClient) {
           try { await supabaseClient.removeChannel(realtimeChannel); } catch (_) {}
           realtimeChannel = null;
@@ -587,18 +683,7 @@
           }
           return;
         }
-        try {
-          const { data } = await supabaseClient
-            .from('myajanda_rooms')
-            .select('payload')
-            .eq('room_code', roomState.roomCode)
-            .maybeSingle();
-          if (data?.payload) {
-            roomState = { ...createSeedRoom(roomState.roomCode), ...data.payload, roomCode: roomState.roomCode };
-            try { localStorage.setItem(STORAGE_PREFIX + roomState.roomCode, JSON.stringify(roomState)); } catch (_) {}
-            renderAll();
-          }
-        } catch (_) {}
+        await pullSupabaseRoomOnce();
 
         realtimeChannel = supabaseClient
           .channel(`room_${roomState.roomCode}`)
@@ -606,24 +691,23 @@
             'postgres_changes',
             { event: '*', schema: 'public', table: 'myajanda_rooms', filter: `room_code=eq.${roomState.roomCode}` },
             (payload) => {
-              const nextPayload = payload?.new?.payload;
-              if (!nextPayload) return;
-              const prevLen = (roomState.messages || []).length;
-              roomState = { ...createSeedRoom(roomState.roomCode), ...nextPayload, roomCode: roomState.roomCode };
-              try { localStorage.setItem(STORAGE_PREFIX + roomState.roomCode, JSON.stringify(roomState)); } catch (_) {}
-              const chatModal = document.getElementById('chatModal');
-              const isOpen = chatModal && !chatModal.classList.contains('hidden');
-              const nextLen = (roomState.messages || []).length;
-              if (!isOpen && nextLen > prevLen) unreadChat += nextLen - prevLen;
-              renderAll();
+              const row = payload?.new;
+              if (!row?.payload) return;
+              mergeRoomPayload(row.payload, row.updated_at || new Date().toISOString());
             }
           )
           .subscribe((status) => {
             if (status === 'SUBSCRIBED') {
-              document.getElementById('syncStatusText').textContent = `Supabase Canlı · ${roomState.roomCode}`;
+              document.getElementById('syncStatusText').textContent = `Canlı Jira · ${roomState.roomCode}`;
             }
           });
+
+        pollTimer = setInterval(pullSupabaseRoomOnce, 4000);
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && currentUser && supabaseClient) pullSupabaseRoomOnce();
+      });
 
       function saveRoom(toastMsg, broadcast = true) {
         if (!currentUser) return;
@@ -656,7 +740,7 @@
         const baseUrl = window.location.href.split('?')[0].split('#')[0];
         const inviteUrl = `${baseUrl}?room=${encodeURIComponent(roomState.roomCode)}`;
         document.getElementById('inviteLinkInput').value = inviteUrl;
-        const waText = encodeURIComponent(`Selam Arif, MyAjanda odasına katıl: ${inviteUrl} (Oda: ${roomState.roomCode})`);
+        const waText = encodeURIComponent(`Selam, MyAjanda odasına katıl: ${inviteUrl} (Oda: ${roomState.roomCode})`);
         document.getElementById('whatsappInviteLink').href = `https://wa.me/?text=${waText}`;
 
         const badge = document.getElementById('chatUnreadBadge');
@@ -678,9 +762,15 @@
       function getFilteredTasks() {
         const cat = document.getElementById('categoryFilterSelect').value;
         const assignee = document.getElementById('assigneeFilter').value;
+        const type = document.getElementById('issueTypeFilter')?.value || 'ALL';
+        const prio = document.getElementById('priorityFilter')?.value || 'ALL';
+        const q = (document.getElementById('issueSearchInput')?.value || '').trim().toLowerCase();
         return (roomState.tasks || []).filter((t) => {
           if (cat !== 'ALL' && t.category !== cat) return false;
           if (assignee !== 'ALL' && t.assignee !== assignee) return false;
+          if (type !== 'ALL' && (t.issueType || 'Task') !== type) return false;
+          if (prio !== 'ALL' && (t.priority || 'Medium') !== prio) return false;
+          if (q && !String(t.title || '').toLowerCase().includes(q) && !String(t.key || '').toLowerCase().includes(q)) return false;
           if (!showDone && (t.done || t.status === 'done')) return false;
           return true;
         });
@@ -697,37 +787,45 @@
         document.getElementById('toggleShowDone').textContent = showDone ? 'Tamamlananları Gizle' : 'Tamamlananları Göster';
 
         if (!tasks.length) {
-          list.innerHTML = `<div class="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">Bu filtreye uygun görev yok.</div>`;
+          list.innerHTML = `<div class="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">Bu filtreye uygun iş kalemi (issue) yok.</div>`;
           return;
         }
 
         if (viewMode === 'board') {
           const cols = [
-            { id: 'todo', title: 'Yapılacak' },
-            { id: 'doing', title: 'Devam Ediyor' },
-            { id: 'done', title: 'Tamamlandı' },
+            { id: 'backlog', title: 'Backlog' },
+            { id: 'todo', title: 'To Do' },
+            { id: 'doing', title: 'In Progress' },
+            { id: 'done', title: 'Done' },
           ];
-          list.innerHTML = `<div class="grid grid-cols-1 gap-3 md:grid-cols-3">` + cols.map((col) => {
-            const colTasks = tasks.filter((t) => (t.status || (t.done ? 'done' : 'todo')) === col.id);
+          list.innerHTML = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">` + cols.map((col) => {
+            const colTasks = tasks.filter((t) => {
+              const st = t.status || (t.done ? 'done' : 'todo');
+              return st === col.id;
+            });
             return `
               <div class="rounded-2xl border border-line bg-surface p-3 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-ink">${col.title}</span>
-                  <span class="rounded-full bg-paper px-2 py-0.5 text-[11px] text-muted border border-line">${colTasks.length}</span>
+                <div class="flex items-center justify-between border-b border-line pb-2">
+                  <span class="text-xs font-bold uppercase tracking-wide text-ink">${col.title}</span>
+                  <span class="rounded-full bg-paper px-2 py-0.5 text-[11px] font-semibold text-muted border border-line">${colTasks.length}</span>
                 </div>
-                ${colTasks.map((t) => `
-                  <div data-open-issue="${esc(t.id)}" class="cursor-pointer rounded-xl border border-line bg-paper p-3 hover:border-terracotta transition space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-mono text-[11px] text-muted">${esc(t.key)}</span>
-                      <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${CATEGORY_STYLES[t.category] || 'bg-paper text-ink border-line'}">${esc(t.category)}</span>
+                ${colTasks.map((t) => {
+                  const iType = t.issueType || 'Task';
+                  const prio = t.priority || 'Medium';
+                  return `
+                    <div data-open-issue="${esc(t.id)}" class="cursor-pointer rounded-xl border border-line bg-paper p-3 hover:border-terracotta transition space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] font-semibold text-ink">${esc(t.key)}</span>
+                        <span class="rounded-md bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted border border-line">${esc(iType)} · ${esc(prio)}</span>
+                      </div>
+                      <div class="text-sm font-medium text-ink leading-snug">${esc(t.title)}</div>
+                      <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
+                        <span class="truncate rounded-full border px-2 py-0.5 text-[10px] font-semibold ${CATEGORY_STYLES[t.category] || 'bg-paper text-ink border-line'}">${esc(t.category)}</span>
+                        <span class="shrink-0 font-medium">${esc(t.assignee)}</span>
+                      </div>
                     </div>
-                    <div class="text-sm font-medium text-ink">${esc(t.title)}</div>
-                    <div class="flex items-center justify-between text-[11px] text-muted">
-                      <span>${esc(t.assignee)}</span>
-                      <span>${esc(t.time || '')}</span>
-                    </div>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             `;
           }).join('') + `</div>`;
@@ -870,6 +968,14 @@
 
       document.getElementById('categoryFilterSelect').addEventListener('change', renderAgenda);
       document.getElementById('assigneeFilter').addEventListener('change', renderAgenda);
+      document.getElementById('issueTypeFilter')?.addEventListener('change', renderAgenda);
+      document.getElementById('priorityFilter')?.addEventListener('change', renderAgenda);
+      document.getElementById('issueSearchInput')?.addEventListener('input', renderAgenda);
+      document.getElementById('forceSyncBtn')?.addEventListener('click', async () => {
+        await pullSupabaseRoomOnce();
+        await pushSupabaseRoom();
+        showToast('Oda eşitledi');
+      });
       document.getElementById('toggleShowDone').addEventListener('click', () => { showDone = !showDone; renderAgenda(); });
       document.querySelectorAll('.view-mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => { viewMode = btn.dataset.viewMode; renderAgenda(); });
@@ -1065,7 +1171,7 @@
         const url = document.getElementById('sbUrlInput').value.trim();
         const anonKey = document.getElementById('sbKeyInput').value.trim();
         if (!url || !anonKey) {
-          setAuthFeedback('Supabase URL ve anon key gerekli.');
+          setAuthFeedback('Supabase URL ve anon/publishable key gerekli.');
           return;
         }
         sbConfig = { url, anonKey };
