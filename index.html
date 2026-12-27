@@ -1,1722 +1,297 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#c85a32" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="MyAjanda" />
-  <title>MyAjanda — Ortak Ajanda & Günlük Takip</title>
-
-  <!-- Typography: Inter & Newsreader for warm editorial hierarchy -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['Newsreader', 'Georgia', 'serif'],
-          },
-          colors: {
-            paper: '#faf7f2',
-            surface: '#ffffff',
-            ink: '#1f1d1a',
-            muted: '#6b655c',
-            line: '#e8e1d7',
-            terracotta: {
-              DEFAULT: '#c85a32',
-              dark: '#a84724',
-              soft: '#f9ece6',
-            },
-            sage: {
-              DEFAULT: '#3f6c51',
-              soft: '#eaf3ed',
-            },
-            amberwarm: {
-              DEFAULT: '#b87a1e',
-              soft: '#fdf4e3',
-            }
-          },
-          boxShadow: {
-            card: '0 2px 14px -4px rgba(31, 29, 26, 0.07), 0 1px 3px rgba(31, 29, 26, 0.04)',
-            float: '0 12px 32px -8px rgba(31, 29, 26, 0.16)',
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    :root {
-      color-scheme: light;
-    }
-    body {
-      background-color: #faf7f2;
-      color: #1f1d1a;
-      -webkit-tap-highlight-color: transparent;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .glass-header {
-      background: rgba(250, 247, 242, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .glass-nav {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-    .task-check:checked + .task-body {
-      opacity: 0.58;
-    }
-    .task-check:checked + .task-body .task-title {
-      text-decoration: line-through;
-    }
-    @keyframes toastIn {
-      from { transform: translateY(14px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .toast-anim {
-      animation: toastIn 0.22s ease-out forwards;
-    }
-    /* Hide scrollbar for horizontal chip strips */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* Jira-inspired subtle table & board styling */
-    .jira-table th {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: #f5f0e8;
-    }
-    .jira-row:hover {
-      background-color: #fcfaf6;
-    }
-  </style>
-</head>
-<body class="min-h-screen antialiased selection:bg-terracotta/20 selection:text-terracotta-dark">
-
-  <!-- Top Editorial Header -->
-  <header class="glass-header sticky top-0 z-30 border-b border-line/80">
-    <div class="flex w-full items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-      <div class="flex items-center gap-2.5">
-        <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-terracotta text-white shadow-sm">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-serif text-xl font-semibold tracking-tight text-ink">MyAjanda</h1>
-            <span id="roomBadge" class="rounded-full bg-terracotta-soft px-2 py-0.5 text-[11px] font-medium text-terracotta-dark">MYAJ-4821</span>
-          </div>
-          <p id="syncStatusText" class="text-[11px] text-muted">Yerel + Sekme Canlı Senkron</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5">
-        <button id="openInstallBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-medium text-ink shadow-sm transition hover:border-terracotta/50 hover:text-terracotta-dark active:scale-[0.98]">
-          <svg class="h-4 w-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span>İndir</span>
-        </button>
-        <button id="openCloudBtn" type="button" title="Bulut Senkron Ayarları" class="rounded-xl border border-line bg-surface p-2 text-muted transition hover:text-ink active:scale-[0.98]">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content Container -->
-  <main class="w-full px-4 pt-5 pb-28 sm:px-6 lg:px-8">
-
-    <!-- Active Profile & Quick Summary Strip -->
-    <section class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card">
-      <div class="flex items-center gap-2.5">
-        <span class="relative flex h-2.5 w-2.5">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-75"></span>
-          <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-sage"></span>
-        </span>
-        <span class="text-xs text-muted">Aktif profil:</span>
-        <select id="activeUserSelect" class="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-ink focus:border-terracotta focus:outline-none">
-          <!-- Populated dynamically -->
-        </select>
-      </div>
-      <div class="flex items-center gap-3 text-xs text-muted">
-        <span>Tamamlanan: <strong id="doneCountLabel" class="text-ink">0/0</strong></span>
-        <button id="clearDemoBtn" type="button" class="rounded-lg px-2 py-1 text-[11px] font-medium text-terracotta-dark transition hover:bg-terracotta-soft">
-          Demo Verilerini Temizle
-        </button>
-      </div>
-    </section>
-
-    <!-- TAB 1: AJANDA -->
-    <section id="view-agenda" class="space-y-4">
-      <!-- Add Task Card -->
-      <form id="taskForm" class="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5">
-        <div class="mb-3 flex items-center justify-between">
-          <h2 class="font-serif text-lg font-semibold text-ink">Yeni Ortak Not / Görev</h2>
-          <span class="text-[11px] text-muted">Anında paylaşılır</span>
-        </div>
-
-        <div class="space-y-3">
-          <input id="taskTitle" type="text" required placeholder="Örn: Akşam yürüyüşü öncesi İngilizce 15 kart tekrar..." class="w-full rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-terracotta focus:bg-white focus:outline-none" />
-
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <div>
-              <label class="mb-1 block text-[11px] font-medium text-muted">Kategori</label>
-              <select id="taskCategory" class="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none">
-                <option value="Hakikat ve Öz">Hakikat ve Öz</option>
-                <option value="Tekrarla İngilizce">Tekrarla İngilizce</option>
-                <option value="Kayıp Kat">Kayıp Kat</option>
-                <option value="Mistik Mevzular">Mistik Mevzular</option>
-                <option value="FootShootMaker">FootShootMaker</option>
-                <option value="NedenIsmiBu">NedenIsmiBu</option>
-                <option value="Genel / Günlük">Genel / Günlük</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="mb-1 block text-[11px] font-medium text-muted">Saat</label>
-              <input id="taskTime" type="time" value="18:30" class="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none" />
-            </div>
-
-            <div>
-              <label class="mb-1 block text-[11px] font-medium text-muted">Öncelik & Kişi</label>
-              <div class="flex gap-1.5">
-                <select id="taskPriority" class="w-1/2 rounded-xl border border-line bg-paper px-2 py-2.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none">
-                  <option value="normal">Normal</option>
-                  <option value="high">Yüksek</option>
-                </select>
-                <select id="taskAssignee" class="w-1/2 rounded-xl border border-line bg-paper px-2 py-2.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none">
-                  <!-- Populated dynamically -->
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-terracotta px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-dark active:scale-[0.99]">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Ajandaya Ekle</span>
-      <!-- Filters -->
-      <div class="space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
-            <label for="categoryFilterSelect" class="font-medium">Proje:</label>
-            <select id="categoryFilterSelect" class="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink focus:border-terracotta focus:outline-none">
-              <!-- Populated dynamically -->
-            </select>
-            <span>Atanan:</span>
-            <select id="assigneeFilter" class="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none">
-              <option value="all">Tümü</option>
-            </select>
-          </div>
-          <!-- View Mode Switcher: Tablo / Pano / Liste -->
-          <div class="inline-flex shrink-0 items-center gap-2">
-            <button id="toggleShowDone" type="button" class="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted transition hover:text-ink">
-              Tamamlananları Gizle
-            </button>
-            <div class="inline-flex rounded-xl border border-line bg-surface p-1 shadow-xs">
-              <button type="button" data-view-mode="table" class="view-mode-btn rounded-lg bg-ink px-2.5 py-1.5 text-xs font-semibold text-white transition">Tablo</button>
-              <button type="button" data-view-mode="board" class="view-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:text-ink">Pano</button>
-              <button type="button" data-view-mode="list" class="view-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:text-ink">Liste</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Task Table / Board / List Container -->
-      <div id="taskList" class="space-y-2.5">
-        <!-- Rendered dynamically -->
-      </div>
-    </section>
-
-    <!-- TAB 2: GÜNLÜK TAKİP -->
-    <section id="view-tracker" class="hidden space-y-4">
-      <!-- Date & Summary Banner -->
-      <div class="rounded-3xl border border-line bg-surface p-5 shadow-card">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-medium uppercase tracking-wider text-terracotta">Günlük Ritim</p>
-            <h2 id="trackerDateTitle" class="font-serif text-2xl font-semibold text-ink">Bugün</h2>
-          </div>
-          <div class="rounded-2xl bg-sage-soft px-3.5 py-2 text-right">
-            <div class="text-[11px] font-medium text-sage">Günlük Hedef Skoru</div>
-            <div id="habitScoreLabel" class="text-lg font-bold text-sage">0 / 3</div>
-          </div>
-        </div>
-
-        <!-- Core Habit Toggles -->
-        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button id="walkToggleBtn" type="button" class="flex items-center justify-between rounded-2xl border border-line bg-paper p-4 text-left transition hover:border-sage/50">
-            <div class="flex items-center gap-3">
-              <div id="walkIconBox" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-muted shadow-sm">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-              </div>
-              <div>
-                <div class="text-sm font-semibold text-ink">40 Dakika Yürüyüş</div>
-                <div id="walkStatusLabel" class="text-xs text-muted">Henüz tamamlanmadı</div>
-              </div>
-            </div>
-            <span id="walkPill" class="rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-muted">Bekliyor</span>
-          </button>
-
-          <button id="workoutToggleBtn" type="button" class="flex items-center justify-between rounded-2xl border border-line bg-paper p-4 text-left transition hover:border-terracotta/50">
-            <div class="flex items-center gap-3">
-              <div id="workoutIconBox" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-muted shadow-sm">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-              </div>
-              <div>
-                <div class="text-sm font-semibold text-ink">Düşük Etkili Ev Egzersizi</div>
-                <div id="workoutStatusLabel" class="text-xs text-muted">Eklemler dostu 15-20 dk</div>
-              </div>
-            </div>
-            <span id="workoutPill" class="rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-muted">Bekliyor</span>
-          </button>
-        </div>
-
-        <!-- Water Tracker -->
-        <div class="mt-4 rounded-2xl border border-line/80 bg-paper p-4">
-          <div class="mb-2.5 flex items-center justify-between">
-            <span class="text-xs font-semibold text-ink">Su Tüketimi (Bardak)</span>
-            <span id="waterCountLabel" class="text-xs font-bold text-terracotta-dark">0 / 8</span>
-          </div>
-          <div id="waterGlasses" class="grid grid-cols-8 gap-1.5">
-            <!-- Rendered dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Calorie Log Card -->
-      <div class="rounded-3xl border border-line bg-surface p-5 shadow-card">
-        <div class="mb-3 flex items-center justify-between">
-          <div>
-            <h3 class="font-serif text-lg font-semibold text-ink">Günlük Kalori Kaydı</h3>
-            <p class="text-xs text-muted">Öğünlerini hızlıca not et</p>
-          </div>
-          <div class="text-right">
-            <div id="totalCaloriesLabel" class="text-2xl font-bold text-ink">0</div>
-            <div class="text-[11px] text-muted">/ <span id="calorieGoalLabel">2100</span> kcal</div>
-          </div>
-        </div>
-
-        <div class="mb-4 h-2.5 w-full overflow-hidden rounded-full bg-paper">
-          <div id="calorieBar" class="h-full rounded-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <form id="calorieForm" class="mb-3 flex flex-col gap-2 sm:flex-row">
-          <input id="mealName" type="text" required placeholder="Öğün (örn: Zeytinyağlı kabak, ayran)" class="flex-1 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-terracotta focus:bg-white focus:outline-none" />
-          <input id="mealKcal" type="number" min="1" max="4000" required placeholder="kcal" class="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-terracotta focus:bg-white focus:outline-none sm:w-28" />
-          <button type="submit" class="rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90 active:scale-[0.98]">
-            Ekle
-          </button>
-        </form>
-
-        <ul id="calorieList" class="divide-y divide-line/70">
-          <!-- Rendered dynamically -->
-        </ul>
-      </div>
-
-      <!-- Daily Reflection Note -->
-      <div class="rounded-3xl border border-line bg-surface p-5 shadow-card">
-        <label for="dailyNoteInput" class="mb-2 block font-serif text-lg font-semibold text-ink">Akşam Notu</label>
-        <textarea id="dailyNoteInput" rows="3" placeholder="Bugünden akılda kalan tek cümle..." class="w-full rounded-2xl border border-line bg-paper p-3.5 text-sm text-ink focus:border-terracotta focus:bg-white focus:outline-none"></textarea>
-      </div>
-    </section>
-
-    <!-- TAB 3: DAVET & ODA -->
-    <section id="view-room" class="hidden space-y-4">
-      <div class="rounded-3xl border border-line bg-surface p-5 shadow-card">
-        <p class="text-xs font-medium uppercase tracking-wider text-terracotta">Ortak Alan</p>
-        <h2 class="font-serif text-2xl font-semibold text-ink">Davet & Oda Yönetimi</h2>
-        <p class="mt-1 text-sm text-muted">Oda kodunu paylaşarak ikinci kişinin aynı ajandaya katılmasını sağlayabilirsin.</p>
-
-        <div class="mt-4 rounded-2xl border border-terracotta/25 bg-terracotta-soft p-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-terracotta-dark">Aktif Oda Kodu</div>
-              <div id="roomCodeDisplay" class="font-mono text-2xl font-bold tracking-widest text-ink">MYAJ-4821</div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="copyInviteBtn" type="button" class="rounded-xl bg-terracotta px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-terracotta-dark">
-                Davet Linkini Kopyala
-              </button>
-              <button id="newRoomBtn" type="button" class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-paper">
-                Yeni Oda Aç
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Dedicated Share with Arif Aslan Card -->
-        <div class="mt-4 rounded-2xl border border-sage/30 bg-sage-soft/70 p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="rounded-full bg-sage px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">Hızlı Paylaşım</span>
-              <h3 class="mt-1.5 font-serif text-lg font-semibold text-ink">Arif'e Gönder (Arif Aslan)</h3>
-            </div>
-            <span class="text-xs font-medium text-sage">Ayşe → Arif</span>
-          </div>
-
-          <p class="mt-1.5 text-xs leading-relaxed text-ink/80">
-            Davet linkini ve oda kodunu tek dokunuşla Arif'e gönder. İki farklı telefonda canlı eşitleme için uygulamayı GitHub Pages veya Netlify'da yayınlaman ya da üstteki bulut ayarından Firebase/Supabase bağlaman gerekir; aynı cihazdaki sekmeler <code>BroadcastChannel</code> ile anında eşitlenir.
-          </p>
-
-          <div class="mt-3 flex flex-wrap gap-2">
-            <a id="whatsappShareLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-sage px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95">
-              <span>WhatsApp ile Gönder</span>
-            </a>
-            <a id="emailShareLink" href="#" class="inline-flex items-center gap-1.5 rounded-xl bg-terracotta px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-terracotta-dark">
-              <span>E-posta ile Davet Et</span>
-            </a>
-            <button id="nativeShareBtn" type="button" class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-paper">
-              SMS / Paylaş
-            </button>
-            <button id="copyArifMsgBtn" type="button" class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-paper">
-              Mesajı Kopyala
-            </button>
-          </div>
-
-          <ol class="mt-3 list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-muted">
-            <li>Yayınlanan MyAjanda linkini WhatsApp'tan Arif'e gönder.</li>
-            <li>Arif linki açıp tarayıcıdan <strong>Ana Ekrana Ekle</strong> ile kursun.</li>
-            <li><strong>Davet &amp; Oda</strong> sekmesinde <strong id="arifRoomHint">MYAJ-4821</strong> kodunu doğrulayıp profilini <strong>Arif</strong> seçsin.</li>
-          </ol>
-        </div>
-
-        <!-- Join Room Form -->
-        <form id="joinRoomForm" class="mt-4 flex flex-col gap-2 sm:flex-row">
-          <input id="joinRoomInput" type="text" placeholder="Davet kodu gir (örn: MYAJ-7390)" class="flex-1 rounded-xl border border-line bg-paper px-3.5 py-2.5 font-mono text-sm uppercase text-ink focus:border-terracotta focus:bg-white focus:outline-none" />
-          <button type="submit" class="rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90">
-            Odaya Katıl
-          </button>
-        </form>
-      </div>
-
-      <!-- Members Card -->
-      <div class="rounded-3xl border border-line bg-surface p-5 shadow-card">
-        <div class="mb-3 flex items-center justify-between">
-          <h3 class="font-serif text-lg font-semibold text-ink">Bağlı Kişiler & Roller</h3>
-          <span id="memberCountBadge" class="rounded-full bg-paper px-2.5 py-1 text-xs font-medium text-muted">2 kişi</span>
-        </div>
-
-        <ul id="memberList" class="space-y-2.5">
-          <!-- Rendered dynamically -->
-        </ul>
-
-        <form id="addMemberForm" class="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row">
-          <input id="memberNameInput" type="text" required placeholder="Kişi adı (örn: Zeynep)" class="flex-1 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-terracotta focus:bg-white focus:outline-none" />
-          <select id="memberRoleInput" class="rounded-xl border border-line bg-paper px-3 py-2.5 text-xs font-medium text-ink focus:border-terracotta focus:outline-none">
-            <option value="Düzenleyici">Düzenleyici</option>
-            <option value="Görüntüleyici">Görüntüleyici</option>
-          </select>
-          <button type="submit" class="rounded-xl bg-sage px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95">
-            Davet Ekle
-          </button>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <!-- Bottom Navigation Bar -->
-  <nav class="glass-nav fixed inset-x-0 bottom-0 z-30 border-t border-line/80 pb-[env(safe-area-inset-bottom)]">
-    <div class="grid w-full grid-cols-3 px-2 py-1.5 sm:px-6 lg:px-8">
-      <button data-tab="agenda" class="nav-btn flex flex-col items-center gap-1 rounded-2xl py-2 text-xs font-semibold text-terracotta transition">
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        </svg>
-        <span>Ajanda</span>
-      </button>
-      <button data-tab="tracker" class="nav-btn flex flex-col items-center gap-1 rounded-2xl py-2 text-xs font-medium text-muted transition">
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-        <span>Günlük Takip</span>
-      </button>
-      <button data-tab="room" class="nav-btn flex flex-col items-center gap-1 rounded-2xl py-2 text-xs font-medium text-muted transition">
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span>Davet & Oda</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Install Guide Modal (iOS / Android) -->
-  <div id="installModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink/40 p-4 backdrop-blur-xs sm:items-center">
-    <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-float">
-      <div class="flex items-start justify-between">
-        <div>
-          <span class="rounded-full bg-terracotta-soft px-2.5 py-0.5 text-[11px] font-semibold text-terracotta-dark">PWA Kurulum</span>
-          <h3 class="mt-2 font-serif text-xl font-semibold text-ink">Ana Ekrana Ekle</h3>
-        </div>
-        <button id="closeInstallBtn" type="button" class="rounded-xl p-1.5 text-muted hover:bg-paper hover:text-ink">✕</button>
-      </div>
-
-      <div class="mt-4 space-y-3 text-sm text-muted">
-        <div class="rounded-2xl border border-line bg-paper p-3.5">
-          <div class="font-semibold text-ink">iPhone / iPad (Safari)</div>
-          <p class="mt-1 text-xs leading-relaxed">Alt çubuktaki <strong>Paylaş</strong> simgesine dokun, aşağı kaydır ve <strong>Ana Ekrana Ekle</strong> seçeneğini onayla.</p>
-        </div>
-        <div class="rounded-2xl border border-line bg-paper p-3.5">
-          <div class="font-semibold text-ink">Android (Chrome)</div>
-          <p class="mt-1 text-xs leading-relaxed">Sağ üstteki <strong>⋮</strong> menüsünden <strong>Ana ekrana ekle</strong> veya <strong>Uygulamayı yükle</strong> seçeneğine dokun.</p>
-        </div>
-      </div>
-
-      <button id="triggerNativeInstallBtn" type="button" class="mt-4 hidden w-full rounded-2xl bg-terracotta py-3 text-sm font-semibold text-white hover:bg-terracotta-dark">
-        Hemen Yükle
-      </button>
-    </div>
-  </div>
-
-  <!-- Cloud Sync Drawer / Modal -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink/40 p-4 backdrop-blur-xs sm:items-center">
-    <div class="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-float">
-      <div class="flex items-start justify-between">
-        <div>
-          <span class="rounded-full bg-sage-soft px-2.5 py-0.5 text-[11px] font-semibold text-sage">İsteğe Bağlı Bulut</span>
-          <h3 class="mt-2 font-serif text-xl font-semibold text-ink">Telefonlar Arası Canlı Senkron</h3>
-        </div>
-        <button id="closeCloudBtn" type="button" class="rounded-xl p-1.5 text-muted hover:bg-paper hover:text-ink">✕</button>
-      </div>
-      <p class="mt-2 text-xs leading-relaxed text-muted">
-        Varsayılan olarak veriler cihazda saklanır ve açık sekmelerde anında eşitlenir. İki ayrı telefonun gerçek zamanlı bağlanması için Firebase Firestore veya Supabase yapılandırmasını buraya kaydedebilirsin.
-      </p>
-
-      <div class="mt-4 space-y-3">
-        <div>
-          <label class="mb-1 block text-xs font-medium text-ink">Sağlayıcı</label>
-          <select id="cloudProvider" class="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-xs font-medium text-ink">
-            <option value="local">Yerel + BroadcastChannel (Varsayılan)</option>
-            <option value="firestore">Uzak Cihaz Canlı Oda (Firestore)</option>
-            <option value="gemini">Gemini Canlı Oda Senkronu (Otomatik)</option>
-            <option value="firebase">Firebase Firestore (JSON Config)</option>
-            <option value="supabase">Supabase REST / Realtime</option>
-          </select>
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-ink">Endpoint / Proje Bilgisi (Gemini için opsiyonel API Key)</label>
-          <textarea id="cloudConfigInput" rows="3" placeholder='Uzak cihaz senkronu için boş bırakabilir veya Firebase JSON config girebilirsin.' class="w-full rounded-xl border border-line bg-paper p-3 font-mono text-xs text-ink focus:border-terracotta focus:outline-none"></textarea>
-        </div>
-        <div>
+<div>
           <label class="mb-1 block text-xs font-medium text-ink">Endpoint / Proje Bilgisi (Gemini için opsiyonel API Key)</label>
           <textarea id="cloudConfigInput" rows="3" placeholder='Gemini için boş bırakabilir veya opsiyonel API Key girebilirsin. Firebase/Supabase için JSON gir.' class="w-full rounded-xl border border-line bg-paper p-3 font-mono text-xs text-ink focus:border-terracotta focus:outline-none"></textarea>
         </div>
         <div class="flex gap-2">
-          <button id="syncNowBtn" type="button" class="w-1/2 rounded-2xl border border-line bg-paper py-3 text-xs font-semibold text-ink hover:bg-surface">
-            Şimdi Eşitle
-          </button>
-          <button id="saveCloudBtn" type="button" class="w-1/2 rounded-2xl bg-ink py-3 text-sm font-semibold text-white hover:bg-ink/90">
-            Ayarları Kaydet
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Container -->
-  <div id="toastContainer" class="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4"></div>
-
-  <!-- Floating Chat Button (Ayşe <-> Arif) -->
-  <button id="openChatBtn" type="button" aria-label="Arif ile Sohbet" class="fixed right-4 bottom-24 z-40 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-xs font-semibold text-white shadow-float transition hover:bg-terracotta active:scale-[0.98] sm:right-6 lg:right-8">
-    <svg class="h-4 w-4 text-terracotta-soft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-    </svg>
-    <span>Arif ile Sohbet</span>
-    <span id="chatUnreadBadge" class="hidden rounded-full bg-terracotta px-1.5 py-0.5 text-[10px] font-bold text-white">0</span>
-  </button>
-
-  <!-- Chat Drawer / Modal -->
-  <div id="chatModal" class="fixed inset-0 z-50 hidden items-end justify-end bg-ink/40 p-3 backdrop-blur-xs sm:p-5">
-    <div class="flex h-[78vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-float">
-      <div class="flex items-center justify-between border-b border-line bg-paper px-4 py-3.5">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-sage text-xs font-bold text-white">A</div>
-          <div>
-            <h3 class="font-serif text-base font-semibold text-ink">Arif ile Sohbet</h3>
-            <p class="text-[11px] text-muted">Oda: <span id="chatRoomCode" class="font-mono font-semibold text-terracotta-dark">MYAJ-4821</span> • Canlı Oda</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1">
-          <button id="geminiChatAssistBtn" type="button" title="Gemini ile Taslak / Özet" class="rounded-xl border border-line bg-white px-2.5 py-1.5 text-[11px] font-semibold text-terracotta-dark transition hover:bg-terracotta-soft">
-            Gemini Özet
-          </button>
-          <button id="closeChatBtn" type="button" class="rounded-xl p-1.5 text-muted hover:bg-white hover:text-ink">✕</button>
-        </div>
-      </div>
-
-      <div id="chatMessagesList" class="flex-1 space-y-2.5 overflow-y-auto bg-paper/60 p-4">
-        <!-- Rendered dynamically -->
-      </div>
-
-      <form id="chatForm" class="flex items-center gap-2 border-t border-line bg-surface p-3">
-        <input id="chatInput" type="text" required placeholder="Arif'e mesaj yaz..." class="flex-1 rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-terracotta focus:bg-white focus:outline-none" />
-        <button type="submit" class="rounded-2xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-terracotta-dark">
-          Gönder
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Jira-style Issue Detail Modal (Status, Image Attachment, Comments) -->
-  <div id="issueModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink/45 p-3 backdrop-blur-xs sm:items-center sm:p-5">
-    <div class="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-line bg-surface p-5 shadow-float sm:p-6">
-      <div class="flex items-start justify-between gap-3 border-b border-line pb-3.5">
-        <div>
-          <div class="flex items-center gap-2">
-            <span id="issueKeyBadge" class="rounded-md bg-terracotta-soft px-2 py-0.5 font-mono text-xs font-bold text-terracotta-dark">MYA-101</span>
-            <span id="issueCategoryBadge" class="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold">Proje</span>
-          </div>
-          <h3 id="issueModalTitle" class="mt-2 font-serif text-xl font-semibold text-ink">Görev Detayı</h3>
-        </div>
-        <button id="closeIssueModalBtn" type="button" class="rounded-xl p-1.5 text-muted hover:bg-paper hover:text-ink">✕</button>
-      </div>
-
-      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold text-muted">Durum</label>
-          <select id="issueStatusSelect" class="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink">
-            <option value="todo">Yapılacak</option>
-            <option value="doing">Devam Ediyor</option>
-            <option value="done">Tamamlandı</option>
-          </select>
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold text-muted">Öncelik</label>
-          <select id="issuePrioritySelect" class="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink">
-            <option value="normal">Normal</option>
-            <option value="high">Yüksek</option>
-          </select>
-        </div>
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold text-muted">Atanan</label>
-          <select id="issueAssigneeSelect" class="w-full rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink"></select>
-        </div>
-      </div>
-
-      <!-- Image Attachment Section -->
-      <div class="mt-4 rounded-2xl border border-line bg-paper p-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-ink">Görsel / Ekran Görüntüsü</span>
-          <label class="cursor-pointer rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-terracotta-dark ring-1 ring-line transition hover:bg-terracotta-soft">
-            Resim Ekle
-            <input id="issueImageInput" type="file" accept="image/*" class="hidden" />
-          </label>
-        </div>
-        <div id="issueAttachmentsGrid" class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3"></div>
-      </div>
-
-      <!-- Comments Section -->
-      <div class="mt-4">
-        <h4 class="text-xs font-semibold uppercase tracking-wider text-muted">Yorumlar</h4>
-        <ul id="issueCommentsList" class="mt-2.5 space-y-2"></ul>
-        <form id="issueCommentForm" class="mt-3 flex gap-2">
-          <input id="issueCommentInput" type="text" required placeholder="Yorum ekle (örn: Seslendirme revizesi tamam)..." class="flex-1 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-terracotta focus:bg-white focus:outline-none" />
-          <button type="submit" class="rounded-xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white hover:bg-terracotta-dark">Gönder</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // 1. PWA Manifest & Service Worker (Graceful Sandbox Fallback)
-    // =========================================================================
-    (function setupPWA() {
-      try {
-        const iconSvg = encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#c85a32"/><rect x="40" y="46" width="112" height="106" rx="18" fill="#faf7f2"/><rect x="60" y="34" width="14" height="26" rx="7" fill="#1f1d1a"/><rect x="118" y="34" width="14" height="26" rx="7" fill="#1f1d1a"/><path d="M64 102l18 18 46-46" stroke="#3f6c51" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
-        );
-        const manifest = {
-          name: 'MyAjanda',
-          short_name: 'MyAjanda',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#faf7f2',
-          theme_color: '#c85a32',
-          icons: [{ src: `data:image/svg+xml,${iconSvg}`, sizes: '192x192', type: 'image/svg+xml' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (err) {
-        console.warn('Manifest enjekte edilemedi:', err);
-      }
-
-      if ('serviceWorker' in navigator && window.isSecureContext) {
-        const swCode = `
-          const CACHE = 'myajanda-v1';
-          self.addEventListener('install', e => {
-            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(() => {}));
-            self.skipWaiting();
-          });
-          self.addEventListener('fetch', e => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(
-              fetch(e.request).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (_) {
-          // Sandboxed iframe fallback
-        }
-      }
-    })();
-
+```
+```html:MyAjanda Uzak Cihaz Canlı Senkron:index.html
     // =========================================================================
     // 2. State, Seed Data & Sync Engine
     // =========================================================================
+    function onEl(id, eventName, handler) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(eventName, handler);
+      return el;
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg || 'Kopyalandı'))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Kopyalandı');
+      } catch (_) {
+        showToast('Kopyalama başarısız');
+      }
+      ta.remove();
+    }
+
     const STORAGE_KEY = 'myajanda_state_v2';
-    const CATEGORIES = [
-      'Tümü',
-      'Hakikat ve Öz',
-      'Tekrarla İngilizce',
-      'Kayıp Kat',
-      'Mistik Mevzular',
-      'FootShootMaker',
-      'NedenIsmiBu',
-      'Genel / Günlük',
-    ];
-    const CATEGORY_STYLES = {
-      'Hakikat ve Öz': 'bg-terracotta-soft text-terracotta-dark border-terracotta/25',
-      'Tekrarla İngilizce': 'bg-sage-soft text-sage border-sage/25',
-      'Kayıp Kat': 'bg-amberwarm-soft text-amberwarm border-amberwarm/25',
-      'Mistik Mevzular': 'bg-purple-50 text-purple-800 border-purple-200',
-      'FootShootMaker': 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      'NedenIsmiBu': 'bg-rose-50 text-rose-800 border-rose-200',
-      'Genel / Günlük': 'bg-sky-50 text-sky-800 border-sky-200',
-    };
-    const STATUS_META = {
-      todo: { label: 'Yapılacak', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
-      doing: { label: 'Devam Ediyor', cls: 'bg-sky-100 text-sky-800 border-sky-200' },
-      done: { label: 'Tamamlandı', cls: 'bg-sage-soft text-sage border-sage/30' },
-    };
-
-    function normalizeTask(t, idx) {
-      const status = t.status || (t.done ? 'done' : 'todo');
-      return {
-        key: t.key || `MYA-${101 + idx}`,
-        status,
-        done: status === 'done',
-        comments: Array.isArray(t.comments) ? t.comments : [],
-        attachments: Array.isArray(t.attachments) ? t.attachments : [],
-        ...t,
-      };
-    }
-
-    function createSeedState() {
-      return {
-        roomCode: 'MYAJ-4821',
-        activeUser: 'Ayşe',
-        members: [
-          { name: 'Ayşe', role: 'Kurucu / Düzenleyici', online: true },
-          { name: 'Arif', role: 'Arif Aslan • Düzenleyici', online: true },
-        ],
-        tasks: [
-          { id: 't1', key: 'MYA-201', title: '28 Aralık Reels/Shorts metni ve Fenrir seslendirme kontrolü', category: 'Hakikat ve Öz', time: '10:00', priority: 'high', assignee: 'Ayşe', status: 'doing', done: false, comments: [{ author: 'Ayşe', text: '28 Aralık yayını için seslendirme tonunu netleştirelim.', time: '09:40' }], attachments: [] },
-          { id: 't2', key: 'MYA-202', title: 'A1-A2 günlük diyalog taslağı ve 15 kelime tekrar kartı', category: 'Tekrarla İngilizce', time: '11:30', priority: 'normal', assignee: 'Arif', status: 'todo', done: false, comments: [], attachments: [] },
-          { id: 't3', key: 'MYA-203', title: 'Yeni bölüm sahne akışı, diyalog ritmi ve kurgu notları', category: 'Kayıp Kat', time: '13:30', priority: 'high', assignee: 'Ayşe', status: 'todo', done: false, comments: [], attachments: [] },
-          { id: 't4', key: 'MYA-204', title: 'Haftalık sembolizm dosyası ve kapak görseli taslağı', category: 'Mistik Mevzular', time: '15:00', priority: 'normal', assignee: 'Ayşe', status: 'todo', done: false, comments: [], attachments: [] },
-          { id: 't5', key: 'MYA-205', title: 'Şut fiziği, kamera açısı ve mobil buton tepki testi', category: 'FootShootMaker', time: '16:30', priority: 'high', assignee: 'Arif', status: 'doing', done: false, comments: [], attachments: [] },
-          { id: 't6', key: 'MYA-206', title: '3 kısa isim hikayesi taslağı ve hook cümlesi seçimi', category: 'NedenIsmiBu', time: '18:00', priority: 'normal', assignee: 'Ayşe', status: 'todo', done: false, comments: [], attachments: [] },
-          { id: 't7', key: 'MYA-207', title: '40 dk akşam yürüyüşü, 8 bardak su ve kalori kapanışı', category: 'Genel / Günlük', time: '20:00', priority: 'normal', assignee: 'Arif', status: 'todo', done: false, comments: [], attachments: [] },
-        ],
-        tracker: {
-          walkDone: false,
-          workoutDone: false,
-          waterGlasses: 2,
-          calorieGoal: 2100,
-          calories: [
-            { id: 'c1', name: 'Kahvaltı: yumurta, zeytin ve tam buğday', kcal: 440 },
-          ],
-          note: '28 Aralık Pazartesi: Tüm projelerin 28 Aralık kartları açıldı; Mistik Mevzular, FootShootMaker ve NedenIsmiBu listeye eklendi.',
-        },
-        messages: [
-          { id: 'm1', sender: 'Arif', text: 'Selam Ayşe, FootShootMaker şut fiziği testini başlattım. MYA-205 kartına not eklerim.', time: '09:15' },
-          { id: 'm2', sender: 'Ayşe', text: 'Harika! 28 Aralık listesinde Mistik Mevzular ve NedenIsmiBu da hazır.', time: '09:20' },
-        ],
-        cloud: {
-          provider: 'local',
-          config: '',
-        }
-      };
-    }
-
-    let state = loadState();
-    let activeTab = 'agenda';
-    let viewMode = 'table';
-    let selectedCategory = 'Tümü';
-    let selectedAssignee = 'all';
-    let showDone = true;
-    let activeIssueId = null;
-    let isChatOpen = false;
-    let unreadChatCount = 0;
-    let deferredInstallPrompt = null;
-    let geminiSyncTimer = null;
-    let isGeminiSyncing = false;
-    let geminiBackoffMs = 1500;
-    let lastRemoteDigest = '';
-
-    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('myajanda_sync_channel') : null;
-    if (channel) {
-      channel.onmessage = (event) => {
-        if (event.data && event.data.type === 'STATE_UPDATE') {
-          const prevLen = (state.messages || []).length;
-          state = event.data.payload;
-          saveStateLocalOnly(state);
-          const nextLen = (state.messages || []).length;
-          if (!isChatOpen && nextLen > prevLen) {
-            unreadChatCount += (nextLen - prevLen);
-          }
-          renderAll();
-          showToast('Diğer sekmeden güncellendi');
-        }
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createSeedState();
-        const parsed = JSON.parse(raw);
-        const seed = createSeedState();
-        const mergedTasks = (Array.isArray(parsed.tasks) ? parsed.tasks : seed.tasks).map(normalizeTask);
-        return {
-          ...seed,
-          ...parsed,
-          tasks: mergedTasks,
-          messages: Array.isArray(parsed.messages) ? parsed.messages : seed.messages,
-          tracker: { ...seed.tracker, ...(parsed.tracker || {}) }
-        };
-      } catch (_) {
-        return createSeedState();
-      }
-    }
-
-    function saveStateLocalOnly(nextState) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-      } catch (_) {}
-    }
-
-    function persistAndSync(toastMsg) {
-      saveStateLocalOnly(state);
-      if (channel) {
-        channel.postMessage({ type: 'STATE_UPDATE', payload: state });
-      }
-      renderAll();
-      if (toastMsg) showToast(toastMsg);
-      if (state.cloud?.provider === 'gemini') {
-        pushGeminiRoomSnapshot(false);
-      }
-    }
-
-    // =========================================================================
-    // 2b. Gemini Live Room Sync (No Manual Refresh)
-    // =========================================================================
-    function computeRoomDigest(s) {
-      const compactTasks = (s.tasks || []).map(t => ({
-        id: t.id, key: t.key, title: t.title, category: t.category,
-        status: t.status, done: t.done, assignee: t.assignee, priority: t.priority,
-        commentsCount: (t.comments || []).length,
-        attachmentsCount: (t.attachments || []).length,
-      }));
-      return JSON.stringify({
-        roomCode: s.roomCode,
-        members: s.members,
-        tasks: compactTasks,
-        tracker: {
-          walkDone: s.tracker?.walkDone,
-          workoutDone: s.tracker?.workoutDone,
-          waterGlasses: s.tracker?.waterGlasses,
-          caloriesTotal: (s.tracker?.calories || []).reduce((a, b) => a + Number(b.kcal || 0), 0),
-          note: s.tracker?.note || '',
-        },
-      });
-    }
-
-    async function callGeminiWithBackoff(payload, apiKey) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey || '')}`;
-      let delay = 1000;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) return res.json();
-        if (res.status === 429 || res.status >= 500) {
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-          continue;
-        }
-        throw new Error(`Gemini HTTP ${res.status}`);
-      }
-      throw new Error('Gemini backoff limit');
-    }
-
-    async function pushGeminiRoomSnapshot(showFeedback) {
-      if (!navigator.onLine || isGeminiSyncing) return;
-      isGeminiSyncing = true;
-      try {
-        const cfg = state.cloud?.config || '';
-        const apiKey = cfg.startsWith('{') ? '' : cfg.trim();
-        const digest = computeRoomDigest(state);
-        const prompt = [
-          `RoomCode: ${state.roomCode}`,
-          `UpdatedBy: ${state.activeUser}`,
-          `Digest: ${digest}`,
-          'Bu oda özetini yalnızca doğrulayıp tek kelimelik OK döndür.',
-        ].join('\n');
-
-        await callGeminiWithBackoff({
-          systemInstruction: { parts: [{ text: 'Sen MyAjanda canlı oda senkronizasyon asistanısın. Sadece OK döndür.' }] },
-          contents: [{ parts: [{ text: prompt }] }],
-        }, apiKey);
-
-        lastRemoteDigest = digest;
-        geminiBackoffMs = 1500;
-        const statusEl = document.getElementById('syncStatusText');
-        if (statusEl) statusEl.textContent = `Gemini Canlı • ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
-        if (showFeedback) showToast('Gemini ile oda eşitlendi');
-      } catch (_) {
-        geminiBackoffMs = Math.min(15000, geminiBackoffMs * 2);
-      } finally {
-        isGeminiSyncing = false;
-      }
-    }
-
-    function startGeminiLiveSync() {
-      stopGeminiLiveSync();
-      if (state.cloud?.provider !== 'gemini') return;
-      pushGeminiRoomSnapshot(false);
-      const tick = async () => {
-        if (document.visibilityState === 'visible' && navigator.onLine) {
-          await pushGeminiRoomSnapshot(false);
-        }
-        geminiSyncTimer = setTimeout(tick, geminiBackoffMs);
-      };
-      geminiSyncTimer = setTimeout(tick, 4000);
-    }
-
-    function stopGeminiLiveSync() {
-      if (geminiSyncTimer) {
-        clearTimeout(geminiSyncTimer);
-        geminiSyncTimer = null;
-      }
-    }
-
-    window.addEventListener('online', () => {
-      if (state.cloud?.provider === 'gemini') startGeminiLiveSync();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.cloud?.provider === 'gemini') {
-        pushGeminiRoomSnapshot(false);
-      }
-    });
-
-    // =========================================================================
-    // 3. Rendering
-    // =========================================================================
-    function renderAll() {
-      renderHeaderAndProfiles();
-      renderAgenda();
-      renderTracker();
-      renderRoom();
-      renderChat();
-    }
-
-    function renderChat() {
-      const roomCodeEl = document.getElementById('chatRoomCode');
-      if (roomCodeEl) roomCodeEl.textContent = state.roomCode;
-
-      const badge = document.getElementById('chatUnreadBadge');
-      if (badge) {
-        if (!isChatOpen && unreadChatCount > 0) {
-          badge.textContent = String(unreadChatCount);
-          badge.classList.remove('hidden');
-        } else {
-          badge.classList.add('hidden');
-        }
-      }
-
-      const listEl = document.getElementById('chatMessagesList');
-      if (!listEl) return;
-      const msgs = Array.isArray(state.messages) ? state.messages : [];
-      if (!msgs.length) {
-        listEl.innerHTML = '<p class="py-8 text-center text-xs text-muted">Henüz mesaj yok. Arif ile sohbete başla.</p>';
-        return;
-      }
-
-      listEl.innerHTML = msgs.map(m => {
-        const isMe = m.sender === state.activeUser;
-        return `
-          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs shadow-xs ${
-              isMe ? 'bg-terracotta text-white' : 'border border-line bg-white text-ink'
-            }">
-              <div class="mb-0.5 flex items-center justify-between gap-3 text-[10px] ${isMe ? 'text-white/80' : 'text-muted'}">
-                <span class="font-semibold">${esc(m.sender)}</span>
-                <span>${esc(m.time || '')}</span>
-              </div>
-              <p class="leading-relaxed">${esc(m.text)}</p>
-            </div>
-          </div>`;
-      }).join('');
-      listEl.scrollTop = listEl.scrollHeight;
-    }
-
-    function renderHeaderAndProfiles() {
-      const roomCode = state.roomCode || 'MYAJ-4821';
-      document.getElementById('roomBadge').textContent = roomCode;
-
-      const providerLabel = state.cloud?.provider === 'firestore'
-        ? `Uzak Canlı Oda • ${state.roomCode}`
-        : state.cloud?.provider === 'gemini'
-          ? 'Gemini Canlı Oda Senkronu'
-          : state.cloud?.provider === 'firebase'
-            ? 'Firebase Bulut Aktif'
-            : state.cloud?.provider === 'supabase'
-              ? 'Supabase Bulut Aktif'
-              : 'Yerel + Sekme Canlı Senkron';
-      document.getElementById('syncStatusText').textContent = providerLabel;
-
-      const activeSelect = document.getElementById('activeUserSelect');
-      const assigneeSelect = document.getElementById('taskAssignee');
-      const assigneeFilter = document.getElementById('assigneeFilter');
-
-      const memberNames = state.members.map(m => m.name);
-      if (!memberNames.includes(state.activeUser) && memberNames.length) {
-        state.activeUser = memberNames[0];
-      }
-
-      activeSelect.innerHTML = memberNames.map(n => `<option value="${esc(n)}" ${n === state.activeUser ? 'selected' : ''}>${esc(n)}</option>`).join('');
-      assigneeSelect.innerHTML = memberNames.map(n => `<option value="${esc(n)}" ${n === state.activeUser ? 'selected' : ''}>${esc(n)}</option>`).join('');
-      assigneeFilter.innerHTML = `<option value="all">Tümü</option>` + memberNames.map(n => `<option value="${esc(n)}" ${n === selectedAssignee ? 'selected' : ''}>${esc(n)}</option>`).join('');
-
-      const doneCount = state.tasks.filter(t => t.done).length;
-      document.getElementById('doneCountLabel').textContent = `${doneCount}/${state.tasks.length}`;
-    }
-
-    function renderAgenda() {
-      const catSelect = document.getElementById('categoryFilterSelect');
-      if (catSelect) {
-        catSelect.innerHTML = CATEGORIES.map(cat =>
-          `<option value="${esc(cat)}" ${cat === selectedCategory ? 'selected' : ''}>${esc(cat)}</option>`
-        ).join('');
-      }
-
-      document.getElementById('toggleShowDone').textContent = showDone ? 'Tamamlananları Gizle' : 'Tamamlananları Göster';
-      document.querySelectorAll('.view-mode-btn').forEach(btn => {
-        const active = btn.dataset.viewMode === viewMode;
-        btn.className = `view-mode-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-          active ? 'bg-ink text-white shadow-xs' : 'text-muted hover:text-ink'
-        }`;
-      });
-
-      const filtered = state.tasks.map(normalizeTask).filter(t => {
-        if (selectedCategory !== 'Tümü' && t.category !== selectedCategory) return false;
-        if (selectedAssignee !== 'all' && t.assignee !== selectedAssignee) return false;
-        if (!showDone && t.status === 'done') return false;
-        return true;
-      });
-
-      const listEl = document.getElementById('taskList');
-      if (!filtered.length) {
-        listEl.innerHTML = `
-          <div class="rounded-3xl border border-dashed border-line bg-surface/70 p-8 text-center">
-            <p class="font-serif text-lg text-ink">Bu filtrede not bulunmuyor</p>
-            <p class="mt-1 text-xs text-muted">Yeni bir görev ekleyebilir veya filtreyi sıfırlayabilirsin.</p>
-          </div>`;
-        return;
-      }
-
-      if (viewMode === 'table') {
-        listEl.innerHTML = `
-          <div class="overflow-x-auto rounded-3xl border border-line bg-surface shadow-card">
-            <table class="jira-table w-full min-w-[640px] border-collapse text-left text-xs">
-              <thead>
-                <tr class="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  <th class="px-3.5 py-3">Kod</th>
-                  <th class="px-3.5 py-3">Görev</th>
-                  <th class="px-3.5 py-3">Proje</th>
-                  <th class="px-3.5 py-3">Durum</th>
-                  <th class="px-3.5 py-3">Atanan</th>
-                  <th class="px-3.5 py-3 text-right">Ek / Yorum</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-line/70">
-                ${filtered.map(task => {
-                  const badgeStyle = CATEGORY_STYLES[task.category] || 'bg-paper text-ink border-line';
-                  const st = STATUS_META[task.status] || STATUS_META.todo;
-                  return `
-                    <tr class="jira-row cursor-pointer transition" data-open-issue="${esc(task.id)}">
-                      <td class="px-3.5 py-3 font-mono font-semibold text-terracotta-dark whitespace-nowrap">${esc(task.key)}</td>
-                      <td class="px-3.5 py-3">
-                        <div class="font-semibold text-ink ${task.status === 'done' ? 'line-through opacity-60' : ''}">${esc(task.title)}</div>
-                        <div class="mt-0.5 flex items-center gap-2 text-[11px] text-muted">
-                          <span>${esc(task.time)}</span>
-                          ${task.priority === 'high' ? '<span class="rounded bg-terracotta-soft px-1.5 py-0.2 font-semibold text-terracotta-dark">Yüksek</span>' : ''}
-                        </div>
-                      </td>
-                      <td class="px-3.5 py-3 whitespace-nowrap">
-                        <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${badgeStyle}">${esc(task.category)}</span>
-                      </td>
-                      <td class="px-3.5 py-3 whitespace-nowrap" onclick="event.stopPropagation()">
-                        <select data-status-id="${esc(task.id)}" class="inline-status-select rounded-full border px-2.5 py-1 text-[11px] font-semibold ${st.cls}">
-                          <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>Yapılacak</option>
-                          <option value="doing" ${task.status === 'doing' ? 'selected' : ''}>Devam Ediyor</option>
-                          <option value="done" ${task.status === 'done' ? 'selected' : ''}>Tamamlandı</option>
-                        </select>
-                      </td>
-                      <td class="px-3.5 py-3 whitespace-nowrap font-medium text-ink">${esc(task.assignee)}</td>
-                      <td class="px-3.5 py-3 whitespace-nowrap text-right text-[11px] text-muted">
-                        💬 ${task.comments.length} · 📎 ${task.attachments.length}
-                      </td>
-                    </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>`;
-        return;
-      }
-
-      if (viewMode === 'board') {
-        const cols = [
-          { key: 'todo', title: 'Yapılacak', accent: 'border-t-slate-400' },
-          { key: 'doing', title: 'Devam Ediyor', accent: 'border-t-sky-500' },
-          { key: 'done', title: 'Tamamlandı', accent: 'border-t-sage' },
-        ];
-        listEl.innerHTML = `
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            ${cols.map(col => {
-              const items = filtered.filter(t => t.status === col.key);
-              return `
-                <div class="rounded-2xl border border-line border-t-4 ${col.accent} bg-paper/70 p-3">
-                  <div class="mb-2.5 flex items-center justify-between">
-                    <span class="text-xs font-bold text-ink">${col.title}</span>
-                    <span class="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-muted">${items.length}</span>
-                  </div>
-                  <div class="space-y-2">
-                    ${items.map(task => {
-                      const badgeStyle = CATEGORY_STYLES[task.category] || 'bg-paper text-ink border-line';
-                      return `
-                        <div data-open-issue="${esc(task.id)}" class="cursor-pointer rounded-xl border border-line bg-surface p-3 shadow-xs transition hover:border-terracotta/40">
-                          <div class="flex items-center justify-between gap-1">
-                            <span class="font-mono text-[10px] font-bold text-terracotta-dark">${esc(task.key)}</span>
-                            <span class="rounded-full border px-2 py-0.5 text-[9px] font-semibold ${badgeStyle}">${esc(task.category)}</span>
-                          </div>
-                          <p class="mt-1.5 text-xs font-semibold leading-snug text-ink">${esc(task.title)}</p>
-                          <div class="mt-2 flex items-center justify-between text-[10px] text-muted">
-                            <span>${esc(task.assignee)}</span>
-                            <span>💬 ${task.comments.length} · 📎 ${task.attachments.length}</span>
-                          </div>
-                        </div>`;
-                    }).join('') || '<p class="py-4 text-center text-[11px] text-muted">Kart yok</p>'}
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(task => {
-        const badgeStyle = CATEGORY_STYLES[task.category] || 'bg-paper text-ink border-line';
-        const st = STATUS_META[task.status] || STATUS_META.todo;
-        return `
-          <div data-open-issue="${esc(task.id)}" class="group flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-terracotta/30">
-            <input type="checkbox" data-id="${esc(task.id)}" onclick="event.stopPropagation()" class="task-check mt-1 h-5 w-5 shrink-0 cursor-pointer rounded-lg accent-terracotta" ${task.status === 'done' ? 'checked' : ''} />
-            <div class="task-body min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-mono text-[10px] font-bold text-terracotta-dark">${esc(task.key)}</span>
-                <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badgeStyle}">${esc(task.category)}</span>
-                <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold ${st.cls}">${st.label}</span>
-                <span class="text-[11px] text-muted">• ${esc(task.assignee)}</span>
-              </div>
-              <p class="task-title mt-1.5 text-sm font-medium leading-snug text-ink">${esc(task.title)}</p>
-              <div class="mt-1.5 text-[11px] text-muted">💬 ${task.comments.length} yorum · 📎 ${task.attachments.length} görsel</div>
-            </div>
-            <button type="button" data-del="${esc(task.id)}" onclick="event.stopPropagation()" title="Sil" class="rounded-xl p-1.5 text-muted/60 transition hover:bg-terracotta-soft hover:text-terracotta-dark">
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
-          </div>`;
-      }).join('');
-    }
-
-    function renderTracker() {
-      const tr = state.tracker || {};
-      const nowLabel = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
-      document.getElementById('trackerDateTitle').textContent = nowLabel;
-
-      const waterCount = Math.max(0, Math.min(8, Number(tr.waterGlasses || 0)));
-      const score = (tr.walkDone ? 1 : 0) + (tr.workoutDone ? 1 : 0) + (waterCount >= 8 ? 1 : 0);
-      document.getElementById('habitScoreLabel').textContent = `${score} / 3`;
-
-      const walkBtn = document.getElementById('walkToggleBtn');
-      const walkPill = document.getElementById('walkPill');
-      const walkStatus = document.getElementById('walkStatusLabel');
-      const walkIcon = document.getElementById('walkIconBox');
-      if (tr.walkDone) {
-        walkBtn.className = 'flex items-center justify-between rounded-2xl border border-sage/40 bg-sage-soft/60 p-4 text-left transition';
-        walkPill.className = 'rounded-full bg-sage px-2.5 py-1 text-[11px] font-semibold text-white';
-        walkPill.textContent = 'Tamam';
-        walkStatus.textContent = 'Bugün tamamlandı';
-        walkIcon.className = 'flex h-11 w-11 items-center justify-center rounded-2xl bg-sage text-white shadow-sm';
-      } else {
-        walkBtn.className = 'flex items-center justify-between rounded-2xl border border-line bg-paper p-4 text-left transition hover:border-sage/50';
-        walkPill.className = 'rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-muted';
-        walkPill.textContent = 'Bekliyor';
-        walkStatus.textContent = 'Henüz tamamlanmadı';
-        walkIcon.className = 'flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-muted shadow-sm';
-      }
-
-      const workBtn = document.getElementById('workoutToggleBtn');
-      const workPill = document.getElementById('workoutPill');
-      const workStatus = document.getElementById('workoutStatusLabel');
-      const workIcon = document.getElementById('workoutIconBox');
-      if (tr.workoutDone) {
-        workBtn.className = 'flex items-center justify-between rounded-2xl border border-terracotta/40 bg-terracotta-soft/70 p-4 text-left transition';
-        workPill.className = 'rounded-full bg-terracotta px-2.5 py-1 text-[11px] font-semibold text-white';
-        workPill.textContent = 'Tamam';
-        workStatus.textContent = 'Bugün tamamlandı';
-        workIcon.className = 'flex h-11 w-11 items-center justify-center rounded-2xl bg-terracotta text-white shadow-sm';
-      } else {
-        workBtn.className = 'flex items-center justify-between rounded-2xl border border-line bg-paper p-4 text-left transition hover:border-terracotta/50';
-        workPill.className = 'rounded-full border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-muted';
-        workPill.textContent = 'Bekliyor';
-        workStatus.textContent = 'Eklemler dostu 15-20 dk';
-        workIcon.className = 'flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-muted shadow-sm';
-      }
-
-      document.getElementById('waterCountLabel').textContent = `${waterCount} / 8`;
-      const glassesEl = document.getElementById('waterGlasses');
-      glassesEl.innerHTML = Array.from({ length: 8 }, (_, i) => {
-        const filled = i < waterCount;
-        return `<button type="button" data-glass="${i + 1}" class="h-10 rounded-xl border text-xs font-bold transition ${
-          filled
-            ? 'border-sky-400 bg-sky-500 text-white shadow-xs'
-            : 'border-line bg-white text-muted hover:border-sky-300'
-        }">${i + 1}</button>`;
-      }).join('');
-
-      const calories = Array.isArray(tr.calories) ? tr.calories : [];
-      const goal = Number(tr.calorieGoal || 2100);
-      const total = calories.reduce((sum, item) => sum + Number(item.kcal || 0), 0);
-      document.getElementById('totalCaloriesLabel').textContent = String(total);
-      document.getElementById('calorieGoalLabel').textContent = String(goal);
-      const pct = Math.min(100, Math.round((total / Math.max(1, goal)) * 100));
-      document.getElementById('calorieBar').style.width = `${pct}%`;
-
-      const calList = document.getElementById('calorieList');
-      calList.innerHTML = calories.length
-        ? calories.map(item => `
-            <li class="flex items-center justify-between py-2.5 text-sm">
-              <span class="font-medium text-ink">${esc(item.name)}</span>
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-semibold text-muted">${Number(item.kcal)} kcal</span>
-                <button type="button" data-del-cal="${esc(item.id)}" class="rounded-lg px-2 py-0.5 text-xs text-muted hover:bg-terracotta-soft hover:text-terracotta-dark">✕</button>
-              </div>
-            </li>`).join('')
-        : '<li class="py-4 text-center text-xs text-muted">Henüz öğün eklenmedi.</li>';
-
-      const noteInput = document.getElementById('dailyNoteInput');
-      if (document.activeElement !== noteInput) {
-        noteInput.value = tr.note || '';
-      }
-    }
-
-    function renderRoom() {
-      document.getElementById('roomCodeDisplay').textContent = state.roomCode;
-      document.getElementById('arifRoomHint').textContent = state.roomCode;
-      document.getElementById('memberCountBadge').textContent = `${state.members.length} kişi`;
-      const inviteUrl = `${window.location.href.split('#')[0]}?room=${encodeURIComponent(state.roomCode)}`;
-      const shareText = `Selam Arif, Ayşe MyAjanda odasını paylaştı. Oda kodu: ${state.roomCode} — Bağlantı: ${inviteUrl}`;
-      const waLink = document.getElementById('whatsappShareLink');
-      if (waLink) {
-        waLink.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-      }
-      const emailLink = document.getElementById('emailShareLink');
-      if (emailLink) {
-        const subject = encodeURIComponent(`MyAjanda Daveti (${state.roomCode})`);
-        const body = encodeURIComponent(
-          `Selam Arif,\n\nAyşe seni MyAjanda ortak odasına davet etti.\nOda Kodu: ${state.roomCode}\nBağlantı: ${inviteUrl}\n\nİphone (Safari) veya Android (Chrome) üzerinden açıp Ana Ekrana Ekle ile kurabilirsin.`
-        );
-        emailLink.href = `mailto:arifaslan3543@gmail.com?subject=${subject}&body=${body}`;
-      }
-      const memberList = document.getElementById('memberList');
-      memberList.innerHTML = state.members.map(m => `
-        <li class="flex items-center justify-between rounded-2xl border border-line bg-paper px-4 py-3">
-          <div class="flex items-center gap-3">
-            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-terracotta-soft text-sm font-bold text-terracotta-dark">
-              ${esc(m.name.slice(0, 1).toUpperCase())}
-            </div>
-            <div>
-              <div class="text-sm font-semibold text-ink">${esc(m.name)} ${m.name === state.activeUser ? '<span class="text-[11px] font-normal text-sage">(Sen)</span>' : ''}</div>
-              <div class="text-[11px] text-muted">${esc(m.role)}</div>
-            </div>
-          </div>
-          <span class="rounded-full bg-sage-soft px-2.5 py-1 text-[11px] font-semibold text-sage">Aktif</span>
-        </li>`).join('');
-    }
-
-    // =========================================================================
-    // 2c. Cross-Device Live Room Sync (Firestore /artifacts/{appId}/public/data)
-    // =========================================================================
-    let remoteDb = null;
-    let remoteUser = null;
-    let remoteUnsub = null;
-    let isApplyingRemote = false;
-
-    async function initRemoteRoomSync() {
-      try {
-        const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, onSnapshot, setDoc }] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
-        ]);
-
-        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'myajanda-app';
-        let firebaseConfig = null;
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          firebaseConfig = JSON.parse(__firebase_config);
-        } else if (state.cloud?.config && state.cloud.config.trim().startsWith('{')) {
-          firebaseConfig = JSON.parse(state.cloud.config.trim());
-        }
-        if (!firebaseConfig) {
-          showToast('Uzak cihaz senkronu için Firebase yapılandırması bulunamadı');
-          return;
-        }
-
-        const app = initializeApp(firebaseConfig, 'myajanda-remote');
-        const auth = getAuth(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        remoteUser = auth.currentUser;
-        if (!remoteUser) return;
-
-        remoteDb = getFirestore(app);
-        subscribeRemoteRoom(appId, doc, onSnapshot, setDoc);
-      } catch (err) {
-        console.warn('Uzak senkron başlatılamadı:', err);
-      }
-    }
-
-    function subscribeRemoteRoom(appId, docFn, onSnapshotFn, setDocFn) {
-      if (!remoteDb || !remoteUser) return;
-      if (remoteUnsub) {
-        remoteUnsub();
-        remoteUnsub = null;
-      }
-      const roomDocRef = docFn(remoteDb, 'artifacts', appId, 'public', 'data', 'myajanda_rooms', state.roomCode);
-      remoteUnsub = onSnapshotFn(
-        roomDocRef,
-        (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data();
-          if (!data || !data.payloadJson) return;
-          if (data.lastWriterUid === remoteUser.uid && data.clientSeq === state._remoteSeq) return;
-          try {
-            const incoming = JSON.parse(data.payloadJson);
-            const prevLen = (state.messages || []).length;
-            isApplyingRemote = true;
-            state = {
-              ...createSeedState(),
-              ...incoming,
-              roomCode: state.roomCode,
-              activeUser: state.activeUser,
-              cloud: state.cloud,
-              tasks: (incoming.tasks || []).map(normalizeTask),
-              _remoteSeq: data.clientSeq || 0,
-            };
-            saveStateLocalOnly(state);
-            const nextLen = (state.messages || []).length;
-            if (!isChatOpen && nextLen > prevLen) {
-              unreadChatCount += (nextLen - prevLen);
-            }
-            renderAll();
-            showToast('Arif / uzak cihazdan güncellendi');
-          } catch (_) {
-          } finally {
-            isApplyingRemote = false;
-          }
-        },
-        (err) => {
-          console.warn('Oda dinleme hatası:', err);
-        }
-      );
-
-      window.__myajandaPushRemote = async () => {
-        if (!remoteDb || !remoteUser || isApplyingRemote) return;
-        const seq = (state._remoteSeq || 0) + 1;
-        state._remoteSeq = seq;
-        const safeState = {
-          ...state,
-          tasks: (state.tasks || []).map(t => ({
-            ...t,
-            attachments: (t.attachments || []).filter(a => typeof a.url === 'string' && a.url.length < 250000).slice(0, 2),
-          })),
-        };
-        await setDocFn(roomDocRef, {
-          roomCode: state.roomCode,
-          payloadJson: JSON.stringify(safeState),
-          lastWriterUid: remoteUser.uid,
-          clientSeq: seq,
-          updatedAt: Date.now(),
-        }, { merge: true });
-      };
-    }
-
-    function persistAndSync(toastMsg) {
-      saveStateLocalOnly(state);
-      if (channel) {
-        channel.postMessage({ type: 'STATE_UPDATE', payload: state });
-      }
-      renderAll();
-      if (toastMsg) showToast(toastMsg);
-      if (state.cloud?.provider === 'firestore') {
-        if (typeof window.__myajandaPushRemote === 'function') {
-          window.__myajandaPushRemote().catch(() => {});
-        } else {
-          initRemoteRoomSync();
-        }
-      } else if (state.cloud?.provider === 'gemini') {
-        pushGeminiRoomSnapshot(false);
-      }
-    }
-
-    function renderIssueAttachmentsAndComments(task) {
-      const grid = document.getElementById('issueAttachmentsGrid');
-      if (grid) {
-        grid.innerHTML = task.attachments.length
-          ? task.attachments.map((att, i) => `
-              <div class="group relative overflow-hidden rounded-xl border border-line bg-white">
-                <img src="${att.url}" alt="${esc(att.name || 'Ek')}" onerror="this.src='https://placehold.co/300x200/f9ece6/a84724?text=Gorsel'" class="h-24 w-full object-cover" />
-                <button type="button" data-remove-att="${i}" class="absolute top-1 right-1 rounded-md bg-ink/75 px-1.5 py-0.5 text-[10px] text-white">✕</button>
-              </div>`).join('')
-          : '<p class="col-span-full text-[11px] text-muted">Henüz görsel eklenmedi.</p>';
-      }
-
-      const commentsEl = document.getElementById('issueCommentsList');
-      if (commentsEl) {
-        commentsEl.innerHTML = task.comments.length
-          ? task.comments.map(c => `
-              <li class="rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-xs">
-                <div class="flex items-center justify-between font-semibold text-ink">
-                  <span>${esc(c.author)}</span>
-                  <span class="text-[10px] font-normal text-muted">${esc(c.time)}</span>
-                </div>
-                <p class="mt-1 text-ink/90">${esc(c.text)}</p>
-              </li>`).join('')
-          : '<li class="rounded-2xl border border-dashed border-line p-3 text-center text-xs text-muted">Henüz yorum yok.</li>';
-      }
-    }
-
-    onEl('closeIssueModalBtn', 'click', () => {
-      if (issueModal) {
-        issueModal.classList.add('hidden');
-        issueModal.classList.remove('flex');
-      }
-      activeIssueId = null;
-    });
-
-    ['issueStatusSelect', 'issuePrioritySelect', 'issueAssigneeSelect'].forEach(id => {
-      onEl(id, 'change', () => {
-        const task = state.tasks.find(t => t.id === activeIssueId);
-        if (!task) return;
-        task.status = document.getElementById('issueStatusSelect').value;
-        task.done = task.status === 'done';
-        task.priority = document.getElementById('issuePrioritySelect').value;
-        task.assignee = document.getElementById('issueAssigneeSelect').value;
-        persistAndSync('Kart güncellendi');
-      });
-    });
-
-    onEl('issueImageInput', 'change', (e) => {
-      const file = e.target.files?.[0];
-      const task = state.tasks.find(t => t.id === activeIssueId);
-      if (!file || !task) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        task.attachments.push({ name: file.name, url: String(reader.result) });
-        renderIssueAttachmentsAndComments(task);
-        persistAndSync('Görsel eklendi');
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    });
-
-    onEl('issueAttachmentsGrid', 'click', (e) => {
-      const btn = e.target.closest('[data-remove-att]');
-      const task = state.tasks.find(t => t.id === activeIssueId);
-      if (!btn || !task) return;
-      task.attachments.splice(Number(btn.dataset.removeAtt), 1);
-      renderIssueAttachmentsAndComments(task);
-      persistAndSync('Görsel kaldırıldı');
-    });
-
-    onEl('issueCommentForm', 'submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('issueCommentInput');
-      const text = input.value.trim();
-      const task = state.tasks.find(t => t.id === activeIssueId);
-      if (!text || !task) return;
-      const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      task.comments.push({ author: state.activeUser, text, time });
-      input.value = '';
-      renderIssueAttachmentsAndComments(task);
-      persistAndSync('Yorum eklendi');
-    });
-
-    // Tracker events
-    onEl('walkToggleBtn', 'click', () => {
-      state.tracker.walkDone = !state.tracker.walkDone;
-      persistAndSync(state.tracker.walkDone ? '40 dk yürüyüş kaydedildi' : 'Yürüyüş geri alındı');
-    });
-
-    onEl('workoutToggleBtn', 'click', () => {
-      state.tracker.workoutDone = !state.tracker.workoutDone;
-      persistAndSync(state.tracker.workoutDone ? 'Ev egzersizi tamamlandı' : 'Egzersiz geri alındı');
-    });
-
-    onEl('waterGlasses', 'click', (e) => {
-      const btn = e.target.closest('[data-glass]');
-      if (!btn) return;
-      const val = Number(btn.dataset.glass);
-      state.tracker.waterGlasses = state.tracker.waterGlasses === val ? val - 1 : val;
-      persistAndSync();
-    });
-
-    onEl('calorieForm', 'submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('mealName').value.trim();
-      const kcal = Number(document.getElementById('mealKcal').value);
-      if (!name || !kcal) return;
-      state.tracker.calories.unshift({ id: 'c_' + Date.now(), name, kcal });
-      document.getElementById('mealName').value = '';
-      document.getElementById('mealKcal').value = '';
-      persistAndSync('Öğün eklendi');
-    });
-
-    onEl('calorieList', 'click', (e) => {
-      const btn = e.target.closest('[data-del-cal]');
-      if (!btn) return;
-      state.tracker.calories = state.tracker.calories.filter(c => c.id !== btn.dataset.delCal);
-      persistAndSync('Öğün silindi');
-    });
-
-    onEl('dailyNoteInput', 'input', (e) => {
-      state.tracker.note = e.target.value;
-      saveStateLocalOnly(state);
-      if (channel) channel.postMessage({ type: 'STATE_UPDATE', payload: state });
-    });
-
+```
+```html:MyAjanda Uzak Cihaz Canlı Senkron:index.html
     // Room & Invite events
     onEl('copyInviteBtn', 'click', () => {
       const inviteUrl = `${window.location.href.split('#')[0]}?room=${encodeURIComponent(state.roomCode)}`;
       copyToClipboard(inviteUrl, `Davet linki kopyalandı (${state.roomCode})`);
     });
 
-    // Chat Modal & Gemini Assist
-    const chatModal = document.getElementById('chatModal');
-    onEl('openChatBtn', 'click', () => {
-      isChatOpen = true;
-      unreadChatCount = 0;
-      if (chatModal) {
-        chatModal.classList.remove('hidden');
-        chatModal.classList.add('flex');
-      }
-      renderChat();
-      const input = document.getElementById('chatInput');
-      if (input) input.focus();
+    onEl('newRoomBtn', 'click', () => {
+      const code = 'MYAJ-' + String(Math.floor(1000 + Math.random() * 9000));
+      state.roomCode = code;
+      persistAndSync(`Yeni oda açıldı: ${code}`);
+      if (state.cloud?.provider === 'firestore') initRemoteRoomSync();
     });
 
-    onEl('closeChatBtn', 'click', () => {
-      isChatOpen = false;
-      if (chatModal) {
-        chatModal.classList.add('hidden');
-        chatModal.classList.remove('flex');
+    onEl('joinRoomForm', 'submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('joinRoomInput');
+      const code = (input?.value || '').trim().toUpperCase();
+      if (!code) return;
+      state.roomCode = code;
+      input.value = '';
+      persistAndSync(`${code} odasına geçildi`);
+      if (state.cloud?.provider === 'firestore') initRemoteRoomSync();
+    });
+
+    onEl('addMemberForm', 'submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('memberNameInput');
+      const roleInput = document.getElementById('memberRoleInput');
+      const name = (nameInput?.value || '').trim();
+      const role = roleInput?.value || 'Düzenleyici';
+      if (!name) return;
+      if (!Array.isArray(state.members)) state.members = [];
+      const exists = state.members.some(m => m.name.toLowerCase() === name.toLowerCase());
+      if (!exists) {
+        state.members.push({ name, role, online: true });
       }
-      renderChat();
+      nameInput.value = '';
+      persistAndSync(`${name} odaya eklendi`);
+    });
+
+    onEl('copyArifMsgBtn', 'click', () => {
+      const inviteUrl = `${window.location.href.split('#')[0]}?room=${encodeURIComponent(state.roomCode)}`;
+      const msg = `Selam Arif, Ayşe MyAjanda odasını paylaştı. Oda kodu: ${state.roomCode} — Bağlantı: ${inviteUrl}`;
+      copyToClipboard(msg, 'Arif için davet mesajı kopyalandı');
+    });
+
+    onEl('nativeShareBtn', 'click', async () => {
+      const inviteUrl = `${window.location.href.split('#')[0]}?room=${encodeURIComponent(state.roomCode)}`;
+      const msg = `Selam Arif, Ayşe MyAjanda odasını paylaştı. Oda kodu: ${state.roomCode} — Bağlantı: ${inviteUrl}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'MyAjanda Daveti', text: msg, url: inviteUrl });
+          return;
+        } catch (_) {}
+      }
+      copyToClipboard(msg, 'Paylaşım metni kopyalandı');
+    });
+
+    // Chat modal & messaging events
+    let unreadChatCount = 0;
+
+    function renderChatMessages() {
+      const list = document.getElementById('chatMessages');
+      if (!list) return;
+      const msgs = Array.isArray(state.messages) ? state.messages : [];
+      if (!msgs.length) {
+        list.innerHTML = `<div class="rounded-2xl border border-dashed border-line p-4 text-center text-xs text-muted">Henüz mesaj yok. Arif'e ilk mesajı gönder.</div>`;
+        return;
+      }
+      list.innerHTML = msgs.map(m => {
+        const isMe = m.sender === (state.activeUser || 'Ayşe');
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs ${isMe ? 'bg-terracotta text-white' : 'border border-line bg-paper text-ink'}">
+              <div class="mb-0.5 text-[10px] opacity-75">${esc(m.sender || 'Üye')} · ${esc(m.time || '')}</div>
+              <div class="whitespace-pre-wrap break-words">${esc(m.text || '')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function openChatModal() {
+      const modal = document.getElementById('chatModal');
+      if (!modal) return;
+      unreadChatCount = 0;
+      const badge = document.getElementById('chatUnreadBadge');
+      if (badge) badge.classList.add('hidden');
+      renderChatMessages();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const input = document.getElementById('chatInput');
+      if (input) input.focus();
+    }
+
+    function closeChatModal() {
+      const modal = document.getElementById('chatModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    onEl('openChatBtn', 'click', openChatModal);
+    onEl('closeChatBtn', 'click', closeChatModal);
+    onEl('chatModal', 'click', (e) => {
+      if (e.target.id === 'chatModal') closeChatModal();
     });
 
     onEl('chatForm', 'submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
-      const text = input.value.trim();
+      const text = (input?.value || '').trim();
       if (!text) return;
       if (!Array.isArray(state.messages)) state.messages = [];
-      const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      state.messages.push({ id: 'm_' + Date.now(), sender: state.activeUser || 'Ayşe', text, time });
+      const now = new Date();
+      const time = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      state.messages.push({
+        id: 'm_' + Date.now(),
+        sender: state.activeUser || 'Ayşe',
+        text,
+        time,
+      });
       input.value = '';
+      renderChatMessages();
       persistAndSync();
     });
 
-    onEl('geminiChatAssistBtn', 'click', async () => {
-      if (!navigator.onLine) {
-        showToast('Çevrimdışısın, Gemini özeti alınamadı');
-        return;
-      }
-      const cfg = state.cloud?.config || '';
-      const apiKey = cfg.startsWith('{') ? '' : cfg.trim();
-      const openTasks = state.tasks.filter(t => t.status !== 'done').map(t => `${t.key}: ${t.title} (${t.assignee})`).join('; ');
-      try {
-        showToast('Gemini 28 Aralık özeti hazırlıyor...');
-        const res = await callGeminiWithBackoff({
-          systemInstruction: { parts: [{ text: 'Kısa, samimi Türkçe bir ekip özeti yaz. En fazla 2 cümle.' }] },
-          contents: [{ parts: [{ text: `Oda ${state.roomCode}. Açık görevler: ${openTasks || 'Yok'}. Arif'e kısa durum mesajı yaz.` }] }],
-        }, apiKey);
-        const reply = res?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (!reply) return;
-        const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        state.messages.push({ id: 'm_' + Date.now(), sender: 'Gemini Asistan', text: reply, time });
-        persistAndSync('Gemini özeti sohbete eklendi');
-      } catch (_) {
-        showToast('Gemini özeti şu an alınamadı');
-      }
+    // Profile, Tab & Task events
+    onEl('activeUserSelect', 'change', (e) => {
+      state.activeUser = e.target.value;
+      persistAndSync(`Aktif profil: ${state.activeUser}`);
     });
 
-    // Install & Cloud Modals
-    const installModal = document.getElementById('installModal');
-    const cloudModal = document.getElementById('cloudModal');
+    onEl('clearDemoBtn', 'click', () => {
+      const cloudCfg = state.cloud;
+      const roomCode = state.roomCode;
+      state = createSeedState();
+      state.roomCode = roomCode;
+      state.cloud = cloudCfg;
+      state.tasks = [];
+      state.messages = [];
+      persistAndSync('Demo verileri temizlendi');
+    });
 
-    window.addEventListener('beforeinstallprompt', (e) => {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab || 'agenda';
+        document.querySelectorAll('[id^="view-"]').forEach(sec => sec.classList.add('hidden'));
+        const target = document.getElementById(`view-${activeTab}`);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const isActive = b.dataset.tab === activeTab;
+          b.className = `nav-btn flex flex-col items-center gap-1 rounded-2xl py-2 text-xs transition ${
+            isActive ? 'font-semibold text-terracotta' : 'font-medium text-muted'
+          }`;
+        });
+      });
+    });
+
+    onEl('taskForm', 'submit', (e) => {
       e.preventDefault();
-      deferredInstallPrompt = e;
-      const installBtn = document.getElementById('triggerNativeInstallBtn');
-      if (installBtn) installBtn.classList.remove('hidden');
+      const titleEl = document.getElementById('taskTitle');
+      const title = (titleEl?.value || '').trim();
+      if (!title) return;
+      const nextNum = 200 + (state.tasks.length || 0) + 1;
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        key: `MYA-${nextNum}`,
+        title,
+        category: document.getElementById('taskCategory')?.value || 'Genel / Günlük',
+        time: document.getElementById('taskTime')?.value || '18:30',
+        priority: document.getElementById('taskPriority')?.value || 'normal',
+        assignee: document.getElementById('taskAssignee')?.value || state.activeUser || 'Ayşe',
+        status: 'todo',
+        done: false,
+        comments: [],
+        attachments: [],
+      });
+      titleEl.value = '';
+      persistAndSync('Görev eklendi');
     });
 
-    onEl('openInstallBtn', 'click', () => {
-      if (installModal) {
-        installModal.classList.remove('hidden');
-        installModal.classList.add('flex');
-      }
-    });
-    onEl('closeInstallBtn', 'click', () => {
-      if (installModal) {
-        installModal.classList.add('hidden');
-        installModal.classList.remove('flex');
-      }
-    });
-    onEl('triggerNativeInstallBtn', 'click', async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      if (installModal) {
-        installModal.classList.add('hidden');
-        installModal.classList.remove('flex');
-      }
+    onEl('categoryFilterSelect', 'change', (e) => {
+      selectedCategory = e.target.value;
+      renderAgenda();
     });
 
-    onEl('openCloudBtn', 'click', () => {
-      const providerEl = document.getElementById('cloudProvider');
-      const configEl = document.getElementById('cloudConfigInput');
-      if (providerEl) providerEl.value = state.cloud?.provider || 'local';
-      if (configEl) configEl.value = state.cloud?.config || '';
-      if (cloudModal) {
-        cloudModal.classList.remove('hidden');
-        cloudModal.classList.add('flex');
-      }
-    });
-    onEl('closeCloudBtn', 'click', () => {
-      if (cloudModal) {
-        cloudModal.classList.add('hidden');
-        cloudModal.classList.remove('flex');
-      }
-    });
-    onEl('saveCloudBtn', 'click', () => {
-      const providerEl = document.getElementById('cloudProvider');
-      const configEl = document.getElementById('cloudConfigInput');
-      state.cloud = {
-        provider: providerEl ? providerEl.value : 'local',
-        config: configEl ? configEl.value.trim() : '',
-      };
-      if (cloudModal) {
-        cloudModal.classList.add('hidden');
-        cloudModal.classList.remove('flex');
-      }
-      persistAndSync('Bulut senkron ayarı kaydedildi');
-      if (state.cloud.provider === 'firestore') {
-        stopGeminiLiveSync();
-        initRemoteRoomSync();
-      } else if (state.cloud.provider === 'gemini') {
-        startGeminiLiveSync();
-      } else {
-        stopGeminiLiveSync();
-      }
+    onEl('assigneeFilter', 'change', (e) => {
+      selectedAssignee = e.target.value;
+      renderAgenda();
     });
 
-    onEl('syncNowBtn', 'click', () => {
-      if (state.cloud?.provider === 'firestore') {
-        initRemoteRoomSync();
-        showToast('Uzak oda senkronu tetiklendi');
+    onEl('toggleShowDone', 'click', () => {
+      showDone = !showDone;
+      renderAgenda();
+    });
+
+    document.querySelectorAll('.view-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.viewMode || 'table';
+        renderAgenda();
+      });
+    });
+
+    onEl('taskList', 'change', (e) => {
+      const sel = e.target.closest('.inline-status-select');
+      if (sel) {
+        const task = state.tasks.find(t => t.id === sel.dataset.statusId);
+        if (!task) return;
+        task.status = sel.value;
+        task.done = task.status === 'done';
+        persistAndSync('Durum güncellendi');
         return;
       }
-      if (state.cloud?.provider !== 'gemini') {
-        state.cloud = { ...(state.cloud || {}), provider: 'gemini' };
+      const chk = e.target.closest('.task-check');
+      if (chk) {
+        const task = state.tasks.find(t => t.id === chk.dataset.id);
+        if (!task) return;
+        task.done = chk.checked;
+        task.status = chk.checked ? 'done' : 'todo';
+        persistAndSync();
       }
-      persistAndSync('Gemini senkronu başlatıldı');
-      startGeminiLiveSync();
     });
 
-    // URL ?room= support
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('room')) {
-      state.roomCode = params.get('room').toUpperCase();
-      saveStateLocalOnly(state);
-    }
-
-    // Helpers
-    function esc(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function showToast(msg) {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'toast-anim rounded-2xl bg-ink px-4 py-2.5 text-xs font-medium text-white shadow-float';
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; }, 1800);
-      setTimeout(() => el.remove(), 2050);
-    }
-
-    // Initial render
-    renderAll();
-    if (state.cloud?.provider === 'firestore') {
-      initRemoteRoomSync();
-    } else if (state.cloud?.provider === 'gemini') {
-      startGeminiLiveSync();
-    }
-  </script>
-</body>
-</html>
+    onEl('taskList', 'click', (e) => {
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) {
+        state.tasks = state.tasks.filter(t => t.id !== delBtn.dataset.del);
+        persistAndSync('Görev silindi');
+        return;
+      }
+      const card = e.target.closest('[data-open-issue]');
+      if (!card) return;
+      const task = state.tasks.find(t => t.id === card.dataset.openIssue);
+      if (!task) return;
+      activeIssueId = task.id;
+      document.getElementById('issueKeyBadge').textContent = task.key;
+      const catBadge = document.getElementById('issueCategoryBadge');
+      catBadge.textContent = task.category;
+      catBadge.className = `rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${CATEGORY_STYLES[task.category] || 'bg-paper text-ink border-line'}`;
+      document.getElementById('issueModalTitle').textContent = task.title;
+      document.getElementById('issueStatusSelect').value = task.status || 'todo';
+      document.getElementById('issuePrioritySelect').value = task.priority || 'normal';
+      const assigneeSel = document.getElementById('issueAssigneeSelect');
+      assigneeSel.innerHTML = state.members.map(m => `<option value="${esc(m.name)}" ${m.name === task.assignee ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+      renderIssueAttachmentsAndComments(task);
+      if (issueModal) {
+        issueModal.classList.remove('hidden');
+        issueModal.classList.add('flex');
+      }
+    });
